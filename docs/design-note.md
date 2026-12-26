@@ -13,16 +13,16 @@ A student talks by voice with Margaret, a fictional 82-year-old who doesn't want
 
 ## Limitations
 
-- I tested with scripted text and a computer-generated student voice. No students have used it, and no aged care professional has reviewed it.
+- I tested with scripted text, a computer-generated voice and one 6-turn session with my own voice. No aged care students have used it, and no aged care professional has reviewed it.
 - All 9 scripted scenarios passed in the last full run, but the model's words change each time, so a pass is not a guarantee.
-- The wait is noticeable. Over 12 spoken turns, her audio was ready after 4.3 seconds on average (3.2 to 7.2).
-- Speech to text makes mistakes. In that session "I'd feel nervous" became "I feel nervous". Accents and noise could make this worse and lead to unfair labels.
+- The wait is noticeable. In a 12-turn test with the computer-generated voice, her audio was ready after 4.3 seconds on average (3.2 to 7.2). In my own session her words alone took 3.5 seconds, before adding her voice.
+- Speech to text makes mistakes. In the 12-turn test "I'd feel nervous" became "I feel nervous". Accents and noise could make this worse and lead to unfair labels.
 - Distress is judged from words only, not tone or tears. It will miss some cases and is not a safety service.
 - Her voice doesn't sound 82, and hold to talk is less natural than an open microphone.
 
 ## Cost per session
 
-That 12-turn session, with feedback, cost about **$0.05** at paid list prices (checked 25 December 2026): voice $0.035, language model $0.010 and speech to text $0.006. Her voice is about 70% of the cost, so shorter replies or a cheaper voice would save the most. Hosting is not included.
+The 12-turn test, with feedback, cost about **$0.05** at paid list prices (checked 25 December 2026): voice $0.035, language model $0.010 and speech to text $0.006. My own session of 6 turns, about 2 minutes, cost $0.024. Her voice is about two thirds of the cost, so shorter replies or a cheaper voice would save the most. Hosting is not included.
 
 ## Next steps
 

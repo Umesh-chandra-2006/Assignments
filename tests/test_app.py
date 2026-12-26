@@ -238,6 +238,22 @@ def test_run_log_is_off_by_default_and_saves_every_step_when_on(client, monkeypa
     assert rows[1]["student"]["text"].endswith("Asha") and rows[2]["ms"] == 4300 and rows[3]["status"] == 422
 
 
+def test_voice_time_is_recorded(client, monkeypatch, tmp_path):
+    async def speak(*a):
+        return b"mp3"
+    monkeypatch.setattr(speech, "speak", speak)
+    monkeypatch.setattr(runlog, "FOLDER", tmp_path / "runs")
+    monkeypatch.setattr(config, "RUN_LOG", True)
+    assert client.post(f"/api/sessions/{start(client)}/speech/0").content == b"mp3"
+    [file] = runlog.FOLDER.iterdir()
+    row = json.loads(file.read_text(encoding="utf-8").splitlines()[-1])
+    assert row["event"] == "voice" and row["line"] == 0 and row["ms"] >= 0
+
+
+def test_browser_always_checks_for_a_newer_page(client):
+    assert all(client.get(p).headers["cache-control"] == "no-cache" for p in ("/", "/app.js"))
+
+
 def test_a_failed_run_log_does_not_stop_the_session(client, monkeypatch, tmp_path):
     (tmp_path / "file").write_text("")
     monkeypatch.setattr(runlog, "FOLDER", tmp_path / "file")

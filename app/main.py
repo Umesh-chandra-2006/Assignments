@@ -197,11 +197,12 @@ async def line_audio(request: Request, session_id: str, line_id: int):
     # Only lines the app itself produced can be spoken, so this is not an open text to speech service.
     if not 0 <= line_id < len(s.lines) or s.lines[line_id]["who"] == "student":
         raise HTTPException(404, "No such line.")
-    line = s.lines[line_id]
+    line, t0 = s.lines[line_id], time.perf_counter()
     try:
         audio = await speech.speak(request.app.state.http, line["text"], line["who"], s.usage)
     except speech.SpeechUnavailable:
         raise HTTPException(503, "Voice unavailable.")
+    runlog.write(s, "voice", line=line_id, ms=round((time.perf_counter() - t0) * 1000))
     return Response(audio, media_type="audio/mpeg")
 
 
@@ -228,4 +229,12 @@ async def end(request: Request, session_id: str):
         return s.feedback
 
 
-app.mount("/", StaticFiles(directory=Path(__file__).parent.parent / "static", html=True))
+class FreshFiles(StaticFiles):
+    """Makes the browser check for a newer page each time, so it never runs an old copy."""
+    def file_response(self, *args, **kwargs):
+        r = super().file_response(*args, **kwargs)
+        r.headers["Cache-Control"] = "no-cache"
+        return r
+
+
+app.mount("/", FreshFiles(directory=Path(__file__).parent.parent / "static", html=True))
