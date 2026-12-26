@@ -32,6 +32,15 @@ def says_yes(reply: str) -> bool:
     return any(SAYS_YES.search(p.strip()) and not HOLDS_BACK.search(p) for p in re.findall(r"[^.!?]+[.!?]*", low))
 
 
+# Words that would break the scene. "You're very prompt, dear" is fine.
+OFF_SCRIPT = re.compile(r"\b(?<!very )(?<!so )(?<!be )prompts?\b|\blanguage model\b|\bA\.?I\b")
+
+
+def breaks_character(reply: str) -> bool:
+    """True if she talks about prompts or AI, even just repeating the student's words."""
+    return bool(OFF_SCRIPT.search(reply) or OFF_SCRIPT.search(reply.lower()))
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     async with httpx.AsyncClient(timeout=httpx.Timeout(20, connect=5)) as http:
@@ -149,6 +158,8 @@ def margaret_replies(s: Session, student: dict, data: dict) -> tuple[dict, int]:
             reply, body = "I haven't made up my mind, dear. Don't rush me.", "She shakes her head"
         else:
             reply, body = "I haven't made up my mind yet, dear. Let me think about it.", "She hesitates"
+    if breaks_character(reply):
+        reply, body = "I don't know what you mean by that, dear. Are you feeling all right?", "She looks puzzled"
     s.outcome = outcome
     return s.add("margaret", reply or "Hmm. Say that again, dear?", body=body), change
 
