@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Margaret: care conversation practice</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23205a5e'/><circle cx='16' cy='16' r='7' fill='%23f3c9b0'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p id="banner" class="banner" hidden></p>
+
+<main id="intro" class="intro">
+  <div class="intro-text">
+    <h1>Talk with Margaret</h1>
+    <p class="lead">Margaret is 82 and has mild memory loss. It's 9:20 in the morning, and you've come to offer her help with a shower. She isn't keen.</p>
+    <p>Speak to her as you would on a real shift. How she responds depends on how you treat her. She's allowed to say no, and a shower isn't the goal.</p>
+    <button id="start" class="primary">Start the conversation</button>
+    <p id="start-error" class="error" role="alert"></p>
+    <p class="small">Margaret is fictional and played by AI. Your speech is sent to outside services to be turned into text and answered. This app doesn't save recordings. Please don't share real names or details of residents.</p>
+  </div>
+  <div class="portrait-slot"></div>
+</main>
+
+<main id="scene" class="scene" hidden>
+  <section class="stage">
+    <div class="portrait-slot"></div>
+    <p id="body-language" class="body-language"></p>
+  </section>
+  <section class="talk">
+    <div id="captions" class="captions" role="log" aria-live="polite" aria-label="Captions"></div>
+    <p id="notice" class="notice" hidden></p>
+    <div id="controls">
+      <button id="mic" class="mic"><span id="mic-label">Hold to talk</span></button>
+      <p id="hint" class="hint" role="status">Hold the button or the space bar while you speak. You can also tap once to start and again to send.</p>
+      <form id="typed" class="typed">
+        <label for="typed-text">Or type instead</label>
+        <div><input id="typed-text" autocomplete="off" maxlength="600"><button>Send</button></div>
+      </form>
+    </div>
+    <div id="paused" class="paused" hidden>
+      <button id="stop-here" class="primary">Stop here</button>
+      <button id="resume">I'm okay, go back to Margaret</button>
+    </div>
+    <div class="foot">
+      <button id="end">Finish and get feedback</button>
+      <button id="trainer-toggle" aria-expanded="false" aria-controls="trainer">Show trainer view</button>
+    </div>
+    <dl id="trainer" class="trainer" hidden></dl>
+  </section>
+</main>
+
+<main id="result" class="result" hidden></main>
+
+<audio id="voice"></audio>
+<template id="portrait">
+  <svg class="portrait" viewBox="0 0 320 340" role="img" aria-label="Margaret, an older woman in a cardigan, sitting in an armchair">
+    <path class="chair" d="M42 340V150q0-92 118-92t118 92v190z"/>
+    <path class="chair-arm" d="M14 340v-74q0-26 28-26t28 26v74zM250 340v-74q0-26 28-26t28 26v74z"/>
+    <path class="hair-back" d="M92 150q-8-84 68-86 76 2 68 86-4 38-24 44h-88q-20-6-24-44z"/>
+    <path class="skin-dark" d="M142 190h36v44h-36z"/>
+    <path class="cardigan" d="M66 340q-2-98 58-116l36 26 36-26q60 18 58 116z"/>
+    <path class="blouse" d="M136 220l24 34 24-34 12 6-26 114h-20l-26-114z"/>
+    <g class="buttons"><circle cx="160" cy="278" r="3.5"/><circle cx="160" cy="304" r="3.5"/></g>
+    <g class="head">
+      <ellipse class="skin" cx="160" cy="146" rx="50" ry="60"/>
+      <path class="hair" d="M106 142q-8-72 54-74 62 2 54 74-6-34-30-42-28 14-52 4-20 8-26 38z"/>
+      <path class="line" d="M128 108q14-5 26 0M168 107q13-4 24 1" opacity=".35"/>
+      <g class="brows"><path class="brow-l" d="M124 128q12-7 24-2"/><path class="brow-r" d="M172 126q12-5 24 2"/></g>
+      <g class="eyes"><ellipse cx="138" cy="145" rx="4.5" ry="5.5"/><ellipse cx="182" cy="145" rx="4.5" ry="5.5"/></g>
+      <g class="glasses"><circle cx="138" cy="145" r="17"/><circle cx="182" cy="145" r="17"/><path d="M155 143q5-4 10 0M121 142l-11-4M199 142l11-4"/></g>
+      <path class="line" d="M160 150q-6 16 1 19"/>
+      <path class="cheek" d="M118 168a9 7 0 1 0 18 0 9 7 0 1 0-18 0M184 168a9 7 0 1 0 18 0 9 7 0 1 0-18 0"/>
+      <path class="mouth m-upset" d="M145 190q15-11 30 0"/><path class="mouth m-guarded" d="M146 186q14-3 28 0"/>
+      <path class="mouth m-hesitant" d="M146 184q14 5 28 0"/><path class="mouth m-open" d="M142 181q18 15 36 0"/>
+      <ellipse class="mouth-talk" cx="160" cy="186" rx="10" ry="6"/>
+    </g>
+    <path class="hands" d="M126 340q2-24 34-24t34 24z"/>
+  </svg>
+</template>
+<script src="app.js" type="module"></script>
+</body>
+</html>
