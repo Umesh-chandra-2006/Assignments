@@ -15,7 +15,7 @@ A student talks by voice with Margaret, a fictional 82-year-old who doesn't want
 
 - I tested with scripted text, a computer-generated voice and four short sessions (14 turns) with my own voice. No aged care students have used it, and no aged care professional has reviewed it.
 - All 9 scripted scenarios passed in the last full run, but the model's words change each time, so a pass is not a guarantee.
-- The wait is long. In my last three sessions I waited 7.6 seconds on average to hear a reply (8 replies, 4.0 to 10.3).
+- There is a wait before she speaks. It averaged 7.6 seconds in my own sessions (8 replies, 4.0 to 10.3). I then made her voice play as it arrives, and two test turns with a computer-generated voice took 4.2 and 4.4 seconds.
 - Speech to text makes mistakes. When I said "shower", it once heard "show". Accents and noise could make this worse and lead to unfair labels.
 - Distress is judged from words only, not tone or tears. It will miss some cases and is not a safety service.
 - Her voice doesn't sound 82, and hold to talk is less natural than an open microphone.
@@ -27,6 +27,6 @@ A 12-turn test with a computer-generated voice, including feedback, cost about *
 ## Next steps
 
 1. Review it with an aged care trainer, then run a small student pilot.
-2. Stream her reply so she starts speaking sooner.
+2. Shorten the wait further, for example by streaming the model's reply as well as her voice.
 3. Compare the app's ratings with trainers' ratings of the same conversations.
 4. Add more residents and situations that trainers can edit.

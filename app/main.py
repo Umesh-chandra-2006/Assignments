@@ -7,8 +7,9 @@ from pathlib import Path
 from typing import Literal
 
 import httpx
-from fastapi import FastAPI, File, Form, HTTPException, Request, Response, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.exception_handlers import http_exception_handler
+from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -191,7 +192,7 @@ async def resume(session_id: str):
                 "notice": "You can keep practising, but this session won't be marked. Start a new one if you want full feedback."}
 
 
-@app.post("/api/sessions/{session_id}/speech/{line_id}")
+@app.get("/api/sessions/{session_id}/speech/{line_id}")
 async def line_audio(request: Request, session_id: str, line_id: int):
     s = find(session_id)
     # Only lines the app itself produced can be spoken, so this is not an open text to speech service.
@@ -203,7 +204,7 @@ async def line_audio(request: Request, session_id: str, line_id: int):
     except speech.SpeechUnavailable:
         raise HTTPException(503, "Voice unavailable.")
     runlog.write(s, "voice", line=line_id, ms=round((time.perf_counter() - t0) * 1000))
-    return Response(audio, media_type="audio/mpeg")
+    return StreamingResponse(audio, media_type="application/octet-stream", headers={"Cache-Control": "no-store"})
 
 
 class Heard(BaseModel):

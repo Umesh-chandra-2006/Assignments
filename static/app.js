@@ -1,8 +1,8 @@
 const $ = (id) => document.getElementById(id);
-const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
 let session, busy = false, state = "active", offline = false, runLog = false, trainerData = null;
 let sentAt = 0, waits = []; // time from sending to hearing her
 let stream, recorder, chunks = [], pressedAt = 0, meter, starting = false, cancelStart = false, playToken = 0;
+let player, playing = new Set(); // Margaret's voice, played piece by piece as it arrives
 
 for (const slot of document.querySelectorAll(".portrait-slot")) slot.append($("portrait").content.cloneNode(true));
 const face = $("scene").querySelector(".portrait");
@@ -43,8 +43,8 @@ function show(text) { $("banner").textContent = text; $("banner").hidden = false
 $("start").onclick = async () => {
   $("start").disabled = true;
   $("start-error").textContent = "";
-  $("voice").src = SILENT; // unlocks audio on phones, which need a tap first
-  $("voice").play().catch(() => {});
+  player ||= new AudioContext({ sampleRate: 24000 }); // made on a tap, or browsers keep it silent
+  player.resume().catch(() => {});
   try {
     const d = await (await post("/api/sessions")).json();
     session = d.session;
@@ -71,9 +71,49 @@ function caption(line) {
 }
 function hush() {
   playToken++;
-  $("voice").pause();
+  for (const s of playing) { s.onended = null; s.stop(); }
+  playing.clear();
   window.speechSynthesis?.cancel();
   face.classList.remove("speaking");
+}
+// Plays 24 kHz 16-bit sound while it is still arriving. Returns once everything is queued.
+async function playArriving(response, isCurrent, onStart, onEnd) {
+  const reader = response.body.getReader();
+  let held = new Uint8Array(0), at = 0, last = null;
+  const queue = (bytes) => {
+    const pcm = new DataView(bytes.buffer, bytes.byteOffset), n = bytes.length >> 1;
+    const buf = player.createBuffer(1, n, 24000), out = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) out[i] = pcm.getInt16(i * 2, true) / 32768;
+    const s = player.createBufferSource();
+    s.buffer = buf;
+    s.connect(player.destination);
+    s.onended = () => playing.delete(s);
+    playing.add(s);
+    at = Math.max(at, player.currentTime + 0.03);
+    s.start(at);
+    at += buf.duration;
+    if (!last) onStart();
+    last = s;
+  };
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (!isCurrent()) return void reader.cancel().catch(() => {});
+      if (value) {
+        const joined = new Uint8Array(held.length + value.length);
+        joined.set(held); joined.set(value, held.length);
+        held = joined;
+      }
+      // Hold 0.4s before starting, so a slow moment on the network doesn't make her stutter.
+      const ready = done ? held.length & ~1 : held.length >= (last ? 4800 : 19200) ? held.length & ~1 : 0;
+      if (ready) { queue(held.subarray(0, ready)); held = held.slice(ready); }
+      if (done) break;
+    }
+  } catch (e) {
+    if (!last) throw e; // nothing heard yet, so the browser's voice can take over
+  }
+  if (!last) throw new Error("No sound");
+  if (playing.has(last)) { const s = last; s.onended = () => { playing.delete(s); onEnd(); }; } else onEnd();
 }
 async function speak(line) {
   hush();
@@ -93,14 +133,8 @@ async function speak(line) {
   const talking = (on, voice) => { if (on) heard(voice); if (mine === playToken) face.classList.toggle("speaking", on && line.who === "margaret"); };
   try {
     if (offline) throw 0;
-    const blob = await (await post(`/api/sessions/${session}/speech/${line.id}`)).blob();
-    if (mine !== playToken) return;
-    const a = $("voice"), url = URL.createObjectURL(blob);
-    a.src = url;
-    a.playbackRate = line.who === "margaret" ? 0.92 : 1; // a little slower, same pitch
-    a.onplaying = () => talking(true, "app");
-    a.onended = () => { talking(false); URL.revokeObjectURL(url); };
-    await a.play();
+    const r = await api(`/api/sessions/${session}/speech/${line.id}`);
+    await playArriving(r, () => mine === playToken, () => talking(true, "app"), () => talking(false));
   } catch {
     if (mine !== playToken || !window.speechSynthesis) return;
     const u = new SpeechSynthesisUtterance(line.text);

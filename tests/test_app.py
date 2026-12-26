@@ -217,8 +217,8 @@ def test_name_and_history_reach_the_model(client):
 def test_only_app_lines_can_be_spoken(client):
     sid = start(client)
     say(client, sid, "hello")
-    assert client.post(f"/api/sessions/{sid}/speech/1").status_code == 404
-    assert client.post(f"/api/sessions/{sid}/speech/99").status_code == 404
+    assert client.get(f"/api/sessions/{sid}/speech/1").status_code == 404
+    assert client.get(f"/api/sessions/{sid}/speech/99").status_code == 404
 
 
 def test_run_log_is_off_by_default_and_saves_every_step_when_on(client, monkeypatch, tmp_path):
@@ -240,14 +240,54 @@ def test_run_log_is_off_by_default_and_saves_every_step_when_on(client, monkeypa
 
 def test_voice_time_is_recorded(client, monkeypatch, tmp_path):
     async def speak(*a):
-        return b"mp3"
+        async def audio():
+            yield b"m"
+            yield b"p3"
+        return audio()
     monkeypatch.setattr(speech, "speak", speak)
     monkeypatch.setattr(runlog, "FOLDER", tmp_path / "runs")
     monkeypatch.setattr(config, "RUN_LOG", True)
-    assert client.post(f"/api/sessions/{start(client)}/speech/0").content == b"mp3"
+    assert client.get(f"/api/sessions/{start(client)}/speech/0").content == b"mp3"
     [file] = runlog.FOLDER.iterdir()
     row = json.loads(file.read_text(encoding="utf-8").splitlines()[-1])
     assert row["event"] == "voice" and row["line"] == 0 and row["ms"] >= 0
+
+
+@pytest.mark.anyio
+async def test_voice_starts_before_the_whole_file_arrives(monkeypatch):
+    sent = []
+
+    async def body():
+        for part in (b"one", b"two", b"three"):
+            sent.append(part)
+            yield part
+    monkeypatch.setattr(config, "DEEPGRAM_API_KEY", "x")
+    s = Session()
+    def handler(r):
+        assert r.url.params["encoding"] == "linear16" and r.url.params["speed"] == "0.92"
+        return httpx.Response(200, content=body())
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
+        audio = await speech.speak(http, "Hello dear", "margaret", s.usage)
+        assert sent == [b"one"] and s.usage.tts_chars == 10
+        assert b"".join([c async for c in audio]) == b"onetwothree"
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("status,content", [(500, b"no"), (200, b"")])
+async def test_voice_failure_is_known_before_playing(monkeypatch, status, content):
+    monkeypatch.setattr(config, "DEEPGRAM_API_KEY", "x")
+    s = Session()
+    async with httpx.AsyncClient(transport=httpx.MockTransport(lambda r: httpx.Response(status, content=content))) as http:
+        with pytest.raises(speech.SpeechUnavailable):
+            await speech.speak(http, "Hello dear", "margaret", s.usage)
+    assert s.usage.tts_chars == 0
+
+
+def test_page_is_told_when_the_voice_fails(client, monkeypatch):
+    async def speak(*a):
+        raise speech.SpeechUnavailable
+    monkeypatch.setattr(speech, "speak", speak)
+    assert client.get(f"/api/sessions/{start(client)}/speech/0").status_code == 503
 
 
 def test_browser_always_checks_for_a_newer_page(client):

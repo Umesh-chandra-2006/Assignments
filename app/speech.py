@@ -44,17 +44,37 @@ async def transcribe(http: httpx.AsyncClient, audio: bytes, mime: str, usage) ->
     raise SpeechUnavailable
 
 
-async def speak(http: httpx.AsyncClient, text: str, who: str, usage) -> bytes:
-    """Return MP3 audio. The page falls back to the browser's voice if this fails."""
+async def speak(http: httpx.AsyncClient, text: str, who: str, usage):
+    """Return raw sound (24 kHz, 16-bit, mono) as it arrives, so she starts sooner. MP3 often came
+    only once the whole file was ready. Waits for the first chunk, so a
+    failure is known before playing starts and the page can fall back to the browser's voice."""
     if not config.DEEPGRAM_API_KEY:
         raise SpeechUnavailable
     voice = config.MARGARET_VOICE if who == "margaret" else config.NEUTRAL_VOICE
+    r = None
     try:
-        r = await http.post(f"{DG}/speak", params={"model": voice, "encoding": "mp3"}, json={"text": text},
-                            headers={"Authorization": f"Token {config.DEEPGRAM_API_KEY}"})
+        r = await http.send(http.build_request(
+            "POST", f"{DG}/speak", json={"text": text},
+            params={"model": voice, "encoding": "linear16", "container": "none", "sample_rate": "24000",
+                    "speed": "0.92" if who == "margaret" else "1"},  # she speaks a little slower
+            headers={"Authorization": f"Token {config.DEEPGRAM_API_KEY}"}), stream=True)
         r.raise_for_status()
-    except httpx.HTTPError as e:
+        chunks = r.aiter_bytes()
+        first = await anext(chunks)
+    except (httpx.HTTPError, StopAsyncIteration) as e:
         log.warning("Deepgram speech failed: %s", type(e).__name__)
+        if r:
+            await r.aclose()
         raise SpeechUnavailable from e
     usage.add_tts(len(text))
-    return r.content
+
+    async def audio():
+        try:
+            yield first
+            async for chunk in chunks:
+                yield chunk
+        except httpx.HTTPError as e:
+            log.warning("Deepgram speech stopped early: %s", type(e).__name__)
+        finally:
+            await r.aclose()
+    return audio()
