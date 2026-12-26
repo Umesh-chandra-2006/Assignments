@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id);
 const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
-let session, busy = false, state = "active", offline = false, trainerData = null;
+let session, busy = false, state = "active", offline = false, runLog = false, trainerData = null;
 let sentAt = 0, waits = []; // time from sending to hearing her
 let stream, recorder, chunks = [], pressedAt = 0, meter, starting = false, cancelStart = false, playToken = 0;
 
@@ -33,6 +33,8 @@ const IDLE = "Hold the button or the space bar while you speak. You can also tap
 // Start
 api("/api/status").then((r) => r.json()).then((s) => {
   offline = s.offline;
+  runLog = s.run_log;
+  if (runLog) $("storage").textContent = "This test copy saves a written record of each session on the computer running it, but no audio.";
   if (s.offline) show("Offline test mode: replies are canned and the voice comes from your browser.");
   else if (s.missing.length) { show(`Setup needed. Add to .env and restart: ${s.missing.join("; ")}`); $("start").disabled = true; }
 }).catch(() => {});
@@ -79,14 +81,16 @@ async function speak(line) {
   const from = sentAt;
   sentAt = 0;
   let timed = !from;
-  const heard = () => { // counts once per turn, whichever voice is used
+  const heard = (voice) => { // counts once per turn, whichever voice is used
     if (timed || mine !== playToken) return;
     timed = true;
     waits.push(performance.now() - from);
+    if (runLog) fetch(`/api/sessions/${session}/heard`, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ line: line.id, ms: Math.round(waits.at(-1)), voice }) }).catch(() => {});
     trainerData.wait = waits.at(-1);
     drawTrainer();
   };
-  const talking = (on) => { if (on) heard(); if (mine === playToken) face.classList.toggle("speaking", on && line.who === "margaret"); };
+  const talking = (on, voice) => { if (on) heard(voice); if (mine === playToken) face.classList.toggle("speaking", on && line.who === "margaret"); };
   try {
     if (offline) throw 0;
     const blob = await (await post(`/api/sessions/${session}/speech/${line.id}`)).blob();
@@ -94,14 +98,14 @@ async function speak(line) {
     const a = $("voice"), url = URL.createObjectURL(blob);
     a.src = url;
     a.playbackRate = line.who === "margaret" ? 0.92 : 1; // a little slower, same pitch
-    a.onplaying = () => talking(true);
+    a.onplaying = () => talking(true, "app");
     a.onended = () => { talking(false); URL.revokeObjectURL(url); };
     await a.play();
   } catch {
     if (mine !== playToken || !window.speechSynthesis) return;
     const u = new SpeechSynthesisUtterance(line.text);
     u.lang = "en-GB"; u.rate = 0.9;
-    u.onstart = () => talking(true);
+    u.onstart = () => talking(true, "browser");
     u.onend = u.onerror = () => talking(false);
     speechSynthesis.speak(u);
   }

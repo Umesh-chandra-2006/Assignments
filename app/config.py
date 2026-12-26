@@ -14,6 +14,7 @@ DEEPGRAM_API_KEY = env("DEEPGRAM_API_KEY")
 GEMINI_API_KEY = env("GEMINI_API_KEY")
 GROQ_API_KEY = env("GROQ_API_KEY")
 OFFLINE = env("OFFLINE_TEST_MODE", "0") == "1"
+RUN_LOG = env("RUN_LOG", "0") == "1"  # see app/runlog.py
 
 STT_MODEL = env("STT_MODEL", "nova-3")
 GEMINI_MODEL = env("GEMINI_MODEL", "gemini-3.5-flash-lite")

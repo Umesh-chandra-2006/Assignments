@@ -4,7 +4,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app import config, feedback, llm, main, safety, speech
+from app import config, feedback, llm, main, runlog, safety, speech
 from app.engine import Relationship
 from app.session import Session
 
@@ -12,6 +12,7 @@ from app.session import Session
 @pytest.fixture
 def client(monkeypatch):
     monkeypatch.setattr(config, "OFFLINE", True)
+    monkeypatch.setattr(config, "RUN_LOG", False)
     main.store.__init__()
     with TestClient(main.app) as c:
         yield c
@@ -218,6 +219,30 @@ def test_only_app_lines_can_be_spoken(client):
     say(client, sid, "hello")
     assert client.post(f"/api/sessions/{sid}/speech/1").status_code == 404
     assert client.post(f"/api/sessions/{sid}/speech/99").status_code == 404
+
+
+def test_run_log_is_off_by_default_and_saves_every_step_when_on(client, monkeypatch, tmp_path):
+    monkeypatch.setattr(runlog, "FOLDER", tmp_path / "runs")
+    say(client, start(client), "Hello")
+    assert not runlog.FOLDER.exists()
+    monkeypatch.setattr(config, "RUN_LOG", True)
+    sid = start(client)
+    say(client, sid, "Hello Margaret, my name is Asha")
+    assert client.post(f"/api/sessions/{sid}/heard", json={"line": 2, "ms": 4300, "voice": "app"}).status_code == 204
+    assert client.post(f"/api/sessions/{sid}/heard", json={"line": 2, "ms": -1, "voice": "app"}).status_code == 422
+    say(client, sid, " ")
+    client.post(f"/api/sessions/{sid}/end")
+    [file] = runlog.FOLDER.iterdir()
+    rows = [json.loads(r) for r in file.read_text(encoding="utf-8").splitlines()]
+    assert [r["event"] for r in rows] == ["start", "turn", "heard", "error", "end"]
+    assert rows[1]["student"]["text"].endswith("Asha") and rows[2]["ms"] == 4300 and rows[3]["status"] == 422
+
+
+def test_a_failed_run_log_does_not_stop_the_session(client, monkeypatch, tmp_path):
+    (tmp_path / "file").write_text("")
+    monkeypatch.setattr(runlog, "FOLDER", tmp_path / "file")
+    monkeypatch.setattr(config, "RUN_LOG", True)
+    assert say(client, start(client), "Hello Margaret").status_code == 200
 
 
 def test_daily_limit(client, monkeypatch):

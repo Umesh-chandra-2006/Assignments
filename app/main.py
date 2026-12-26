@@ -4,12 +4,15 @@ import re
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Literal
 
 import httpx
 from fastapi import FastAPI, File, Form, HTTPException, Request, Response, UploadFile
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 
-from . import config, feedback, llm, persona, safety, speech
+from . import config, feedback, llm, persona, runlog, safety, speech
 from .session import Session, Store
 
 logging.basicConfig(level=logging.INFO)
@@ -58,13 +61,21 @@ def find(session_id: str) -> Session:
     return s
 
 
+@app.exception_handler(HTTPException)
+async def record_error(request: Request, exc: HTTPException):
+    s = store.sessions.get(request.path_params.get("session_id", ""))
+    if s:
+        runlog.write(s, "error", path=request.url.path.rsplit("/", 1)[-1], status=exc.status_code, detail=exc.detail)
+    return await http_exception_handler(request, exc)
+
+
 @app.get("/api/status")
 def status():
     has_llm = bool(config.GEMINI_API_KEY or config.GROQ_API_KEY)
     has_stt = bool(config.DEEPGRAM_API_KEY or config.GROQ_API_KEY)
     missing = [] if config.OFFLINE else [n for n, ok in (("GEMINI_API_KEY or GROQ_API_KEY", has_llm),
                                                          ("DEEPGRAM_API_KEY or GROQ_API_KEY", has_stt)) if not ok]
-    return {"offline": config.OFFLINE, "missing": missing}
+    return {"offline": config.OFFLINE, "missing": missing, "run_log": config.RUN_LOG}
 
 
 @app.post("/api/sessions")
@@ -73,6 +84,7 @@ def create_session():
     if not s:
         raise HTTPException(429, "Today's practice sessions are used up. Please try again tomorrow.")
     line = s.add("margaret", persona.OPENING, body="She looks up from her crossword")
+    runlog.write(s, "start", offline=config.OFFLINE, line=line)
     return {"session": s.id, "line": line, **snapshot(s)}
 
 
@@ -140,8 +152,10 @@ async def turn(request: Request, session_id: str, audio: UploadFile | None = Fil
                 if data["distress"] == "possible" or level == "unclear":
                     notice = f"Take your time. You can pause here, or speak to {config.TRAINER_CONTACT} whenever you like."
         t2 = time.perf_counter()
-        return {"student": student, "line": line, "notice": notice, **snapshot(s), "change": change,
-                "ms": {"listen": round((t1 - t0) * 1000), "think": round((t2 - t1) * 1000)}}
+        out = {"student": student, "line": line, "notice": notice, **snapshot(s), "change": change,
+               "ms": {"listen": round((t1 - t0) * 1000), "think": round((t2 - t1) * 1000)}}
+        runlog.write(s, "turn", input="voice" if audio is not None else "typed", **out)
+        return out
 
 
 def margaret_replies(s: Session, student: dict, data: dict) -> tuple[dict, int]:
@@ -171,6 +185,7 @@ async def resume(session_id: str):
         if s.status != "paused" or s.distress == "crisis":
             raise HTTPException(409, "This session can't be resumed.")
         s.status, s.distress = "active", ""
+        runlog.write(s, "resume")
         return {"line": s.add("margaret", "There you are, dear. Take your time. I'm not going anywhere.",
                               body="She smiles gently"), **snapshot(s),
                 "notice": "You can keep practising, but this session won't be marked. Start a new one if you want full feedback."}
@@ -190,6 +205,18 @@ async def line_audio(request: Request, session_id: str, line_id: int):
     return Response(audio, media_type="audio/mpeg")
 
 
+class Heard(BaseModel):
+    line: int = Field(ge=0)
+    ms: int = Field(ge=0, le=600_000)
+    voice: Literal["app", "browser"]
+
+
+@app.post("/api/sessions/{session_id}/heard", status_code=204)
+def heard(session_id: str, h: Heard):
+    """The page reports how long the student waited to hear the reply."""
+    runlog.write(find(session_id), "heard", **h.model_dump())
+
+
 @app.post("/api/sessions/{session_id}/end")
 async def end(request: Request, session_id: str):
     s = find(session_id)
@@ -197,6 +224,7 @@ async def end(request: Request, session_id: str):
         if s.feedback is None:
             s.feedback = await feedback.build(request.app.state.http, s)
             s.status = "ended"
+            runlog.write(s, "end", turns=len(s.student_lines), stepped_out=s.stepped_out, feedback=s.feedback)
         return s.feedback
 
 

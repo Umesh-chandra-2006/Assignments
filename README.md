@@ -59,4 +59,4 @@ The `Dockerfile` runs on any Docker host that provides HTTPS. Set the keys as en
 
 ## Privacy
 
-Audio and transcripts are not written to disk by this app. Sessions live in memory; expired ones (over an hour old) are cleared when the next session starts. Audio goes to Deepgram (or Groq) and text to Google (or Groq). Google may use free tier content to improve its products, so use a paid tier before any real student uses this.
+Audio is never written to disk by this app, and transcripts are not either unless you set `RUN_LOG=1`. That setting is for testing: it saves the words, timings and cost of each session in `runs/`, and the start page says so. Leave it off for real students. Sessions live in memory; expired ones (over an hour old) are cleared when the next session starts. Audio goes to Deepgram (or Groq) and text to Google (or Groq). Google may use free tier content to improve its products, so use a paid tier before any real student uses this.
