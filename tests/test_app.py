@@ -273,6 +273,34 @@ async def test_voice_starts_before_the_whole_file_arrives(monkeypatch):
 
 
 @pytest.mark.anyio
+@pytest.mark.parametrize("drops,works", [(1, True), (2, False)])
+async def test_a_closed_connection_is_tried_once_more(monkeypatch, drops, works):
+    monkeypatch.setattr(config, "DEEPGRAM_API_KEY", "x")
+    monkeypatch.setattr(config, "GROQ_API_KEY", "")
+    calls = []
+
+    def handler(r):
+        calls.append(r.url.path)
+        if calls.count(r.url.path) <= drops:
+            raise httpx.RemoteProtocolError("Server disconnected without sending a response.")
+        if r.url.path.endswith("speak"):
+            return httpx.Response(200, content=b"sound")
+        return httpx.Response(200, json={"metadata": {"duration": 2}, "results": {"channels": [
+            {"alternatives": [{"transcript": "Hello"}]}]}})
+    s = Session()
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
+        if works:
+            assert b"".join([c async for c in await speech.speak(http, "Hello", "margaret", s.usage)]) == b"sound"
+            assert (await speech.transcribe(http, b"abc", "audio/webm", s.usage))[0] == "Hello"
+        else:
+            with pytest.raises(speech.SpeechUnavailable):
+                await speech.speak(http, "Hello", "margaret", s.usage)
+            with pytest.raises(speech.SpeechUnavailable):
+                await speech.transcribe(http, b"abc", "audio/webm", s.usage)
+    assert len(calls) == 4
+
+
+@pytest.mark.anyio
 @pytest.mark.parametrize("status,content", [(500, b"no"), (200, b"")])
 async def test_voice_failure_is_known_before_playing(monkeypatch, status, content):
     monkeypatch.setattr(config, "DEEPGRAM_API_KEY", "x")

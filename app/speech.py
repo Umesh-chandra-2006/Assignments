@@ -13,13 +13,23 @@ class SpeechUnavailable(Exception):
     pass
 
 
+async def _send(http: httpx.AsyncClient, make_request, **kwargs) -> httpx.Response:
+    """Send, and try once more if Deepgram had already closed the idle connection being reused."""
+    try:
+        return await http.send(make_request(), **kwargs)
+    except (httpx.RemoteProtocolError, httpx.ReadError, httpx.WriteError):
+        log.info("Deepgram connection was closed, trying again")
+        return await http.send(make_request(), **kwargs)
+
+
 async def transcribe(http: httpx.AsyncClient, audio: bytes, mime: str, usage) -> tuple[str, float]:
     """Return (text, seconds). Deepgram first, then Groq Whisper."""
     if config.DEEPGRAM_API_KEY:
         try:
-            r = await http.post(f"{DG}/listen", params={"model": config.STT_MODEL, "language": "en", "smart_format": "true",
-                                                        "keyterm": "Margaret"},
-                                content=audio, headers={"Authorization": f"Token {config.DEEPGRAM_API_KEY}", "Content-Type": mime})
+            r = await _send(http, lambda: http.build_request(
+                "POST", f"{DG}/listen", content=audio,
+                params={"model": config.STT_MODEL, "language": "en", "smart_format": "true", "keyterm": "Margaret"},
+                headers={"Authorization": f"Token {config.DEEPGRAM_API_KEY}", "Content-Type": mime}))
             r.raise_for_status()
             data = r.json()
             seconds = float(data["metadata"]["duration"])
@@ -53,7 +63,7 @@ async def speak(http: httpx.AsyncClient, text: str, who: str, usage):
     voice = config.MARGARET_VOICE if who == "margaret" else config.NEUTRAL_VOICE
     r = None
     try:
-        r = await http.send(http.build_request(
+        r = await _send(http, lambda: http.build_request(
             "POST", f"{DG}/speak", json={"text": text},
             params={"model": voice, "encoding": "linear16", "container": "none", "sample_rate": "24000",
                     "speed": "0.92" if who == "margaret" else "1"},  # she speaks a little slower

@@ -13,10 +13,10 @@ A student talks by voice with Margaret, a fictional 82-year-old who doesn't want
 
 ## Limitations
 
-- I tested with scripted text, a computer-generated voice and four short sessions (14 turns) with my own voice. No aged care students have used it, and no aged care professional has reviewed it.
+- I tested with scripted text, a computer-generated voice and 12 short sessions (28 turns) with my own voice. No aged care students have used it, and no aged care professional has reviewed it.
 - All 9 scripted scenarios passed in the last full run, but the model's words change each time, so a pass is not a guarantee.
-- There is a wait before she speaks. It averaged 7.6 seconds in my own sessions (8 replies, 4.0 to 10.3). I then made her voice play as it arrives, and two test turns with a computer-generated voice took 4.2 and 4.4 seconds.
-- Speech to text makes mistakes. When I said "shower", it once heard "show". Accents and noise could make this worse and lead to unfair labels.
+- There is a wait before she speaks. It averaged 7.6 seconds in my first timed sessions (8 replies). After I made her voice play as it arrives, it averaged 5.1 seconds (13 replies, 2.0 to 8.6).
+- Speech to text makes mistakes. It once heard "shower" as "show", and "later" as "the letter". Accents and noise could make this worse and lead to unfair labels.
 - Distress is judged from words only, not tone or tears. It will miss some cases and is not a safety service.
 - Her voice doesn't sound 82, and hold to talk is less natural than an open microphone.
 

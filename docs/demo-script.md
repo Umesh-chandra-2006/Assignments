@@ -2,7 +2,7 @@
 
 No editing needed. Record the Chrome window with sound, in one take. Times are estimates, so do one timed run first. Use the name Asha. Hold the space bar only for lines marked **To Margaret**. The app can't hear you the rest of the time, so say the **To camera** lines while you wait.
 
-**Before recording:** refresh the page, allow the microphone, close other tabs that use Gemini.
+**Before recording:** refresh the page, allow the microphone, close other tabs that use Gemini. Set Chrome's zoom to 67% (Ctrl and minus) so the trainer view fits without scrolling. Check that your screen recorder picks up your microphone as well as the computer's sound.
 
 ## 1. Introduction (0:00 to 0:10)
 
