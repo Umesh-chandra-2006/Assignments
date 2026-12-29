@@ -2,7 +2,7 @@
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 const LANGUAGE = "en-IN";
-const SILENCE_MS = 2500; // silence after speech that ends the answer
+const SILENCE_MS = 4000; // silence after speech that ends the answer
 const NO_SPEECH_MS = 30000; // how long to wait for the first word
 const MAX_ANSWER_CHARS = 4500; // the server accepts up to 5000
 

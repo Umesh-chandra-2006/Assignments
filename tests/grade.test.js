@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import handler, { findIdentifiers, isDontKnow } from "../api/grade.js";
+import handler, { decideVerdict, findIdentifiers, isDontKnow, quoteIsReal } from "../api/grade.js";
 
 const ANSWER = {
   snippet: "clearTimeout(timer);",
@@ -25,28 +25,66 @@ async function grade(t, body, llmResult, status = 200) {
   return { ...res, llmCalls: fakeFetch.mock.callCount() };
 }
 
-const PARTIAL = { verdict: "partial", coveredPoints: [1], reason: "Close.", followUp: "What else happens?" };
+const covered = (quote) => ({ covered: true, quote });
+const MISSED = { covered: false, quote: "" };
+const PARTIAL = {
+  points: [covered("The timer, keeps going"), MISSED],
+  majorError: false,
+  reason: "Close.",
+  followUp: "What else happens?",
+};
+const BOTH = { ...PARTIAL, points: [covered("the timer"), covered("keeps going")] };
+
+test("the verdict comes from covered points and major errors", () => {
+  assert.equal(decideVerdict(0, 3, false), "not_defended");
+  assert.equal(decideVerdict(1, 3, false), "partial");
+  assert.equal(decideVerdict(1, 2, false), "partial"); // exactly half is not enough
+  assert.equal(decideVerdict(2, 3, false), "defended");
+  assert.equal(decideVerdict(3, 3, true), "partial");
+});
+
+test("quotes ignore case, spacing and punctuation, but must be real", () => {
+  assert.equal(quoteIsReal("Use State, resets", "so use state resets it"), true);
+  assert.equal(quoteIsReal("useState resets", "so use state resets it"), true);
+  assert.equal(quoteIsReal("it leaks memory", "so use state resets it"), false);
+  assert.equal(quoteIsReal(" ... ", "so use state resets it"), false);
+});
 
 test("splits expected points into covered and missed", async (t) => {
   const { data } = await grade(t, ANSWER, PARTIAL);
+  assert.equal(data.verdict, "partial");
   assert.deepEqual(data.pointsCovered, ["The timer still fires"]);
   assert.deepEqual(data.pointsMissed, ["Memory leak"]);
   assert.equal(data.followUp, "What else happens?");
 });
 
-test("a partial that covers more than half of the points counts as defended", async (t) => {
-  const { data } = await grade(t, ANSWER, { ...PARTIAL, coveredPoints: [1, 2] });
-  assert.equal(data.verdict, "defended");
-  assert.equal(data.followUp, "");
+test("an invented quote does not count", async (t) => {
+  const { data } = await grade(t, ANSWER, { ...PARTIAL, points: [covered("it leaks memory"), MISSED] });
+  assert.equal(data.verdict, "not_defended");
 });
 
-test("never asks a second follow-up, or one after a full defence", async (t) => {
+test("a quote from the follow-up answer counts", async (t) => {
+  const followUp = { question: "What else?", transcript: "memory leaks" };
+  const reply = { ...PARTIAL, points: [covered("timer keeps going"), covered("memory leaks")] };
+  const { data } = await grade(t, { ...ANSWER, followUp }, reply);
+  assert.equal(data.verdict, "defended");
+});
+
+test("never asks a second follow-up, or one after a defended or wrong answer", async (t) => {
   const followUp = { question: "What else?", transcript: "memory" };
-  const second = await grade(t, { ...ANSWER, followUp }, PARTIAL);
-  assert.equal(second.data.followUp, "");
+  assert.equal((await grade(t, { ...ANSWER, followUp }, PARTIAL)).data.followUp, "");
   t.mock.restoreAll();
-  const defended = await grade(t, ANSWER, { ...PARTIAL, verdict: "defended" });
-  assert.equal(defended.data.followUp, "");
+  assert.equal((await grade(t, ANSWER, BOTH)).data.followUp, "");
+  t.mock.restoreAll();
+  const wrong = { ...PARTIAL, points: [MISSED, MISSED], majorError: true };
+  assert.equal((await grade(t, ANSWER, wrong)).data.followUp, "");
+});
+
+test("an invalid LLM reply is retried once, then reported as an error", async (t) => {
+  const { statusCode, data, llmCalls } = await grade(t, ANSWER, { ...PARTIAL, points: [MISSED] });
+  assert.equal(llmCalls, 2);
+  assert.equal(statusCode, 502);
+  assert.equal(data.verdict, undefined);
 });
 
 test("'I don't know' is not_defended with no follow-up and no LLM call", async (t) => {

@@ -1,0 +1,418 @@
+{
+  "note": "Real model replies to typed answers written by AI. Not real students.",
+  "date": "2026-12-29T11:25:34.062Z",
+  "answers": [
+    {
+      "name": "good",
+      "question": "What happens when the immediate option is set to true versus false?",
+      "expectedPoints": [
+        "When true, the request is logged as soon as it arrives.",
+        "When false, logging waits until response headers are set and the response finishes.",
+        "The code uses onHeaders and onFinished to defer logging in the false case."
+      ],
+      "transcript": "if it is true it logs straight away when the request comes in, before the response is done. if false it waits for the response to finish so it can log the status and the time taken"
+    },
+    {
+      "name": "vague",
+      "question": "What would happen if the regular expression used in compile failed to match a token syntax?",
+      "expectedPoints": [
+        "The token would remain unchanged in the generated string.",
+        "The resulting log line would contain the raw token placeholder (e.g., :token).",
+        "No runtime error occurs; the format simply does not substitute the value."
+      ],
+      "transcript": "um I think it would mess up the format somehow"
+    },
+    {
+      "name": "wrong",
+      "question": "What happens when the immediate option is set to true versus false?",
+      "expectedPoints": [
+        "When true, the request is logged as soon as it arrives.",
+        "When false, logging waits until response headers are set and the response finishes.",
+        "The code uses onHeaders and onFinished to defer logging in the false case."
+      ],
+      "transcript": "immediate makes the server send the response faster by skipping the queue"
+    }
+  ],
+  "runs": [
+    {
+      "answer": "good",
+      "run": 1,
+      "status": 200,
+      "result": {
+        "verdict": "defended",
+        "pointsCovered": [
+          "When true, the request is logged as soon as it arrives.",
+          "When false, logging waits until response headers are set and the response finishes."
+        ],
+        "pointsMissed": [
+          "The code uses onHeaders and onFinished to defer logging in the false case."
+        ],
+        "majorError": false,
+        "reason": "You explained immediate logging correctly but missed mentioning the onHeaders and onFinished functions used for deferring.",
+        "followUp": ""
+      },
+      "llmCalls": [
+        {
+          "provider": "groq",
+          "status": 200,
+          "groqRequestsLeftToday": "66",
+          "rawReply": "{\n  \"points\": [\n    {\n      \"covered\": true,\n      \"quote\": \"if it is true it logs straight away when the request comes in, before the response is done.\"\n    },\n    {\n      \"covered\": true,\n      \"quote\": \"if false it waits for the response to finish so it can log the status and the time taken\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    }\n  ],\n  \"majorError\": false,\n  \"reason\": \"You explained immediate logging correctly but missed mentioning the onHeaders and onFinished functions used for deferring.\",\n  \"followUp\": \"Can you describe how onHeaders and onFinished are used when immediate is false?\"\n}"
+        }
+      ]
+    },
+    {
+      "answer": "vague",
+      "run": 1,
+      "status": 200,
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "The token would remain unchanged in the generated string.",
+          "The resulting log line would contain the raw token placeholder (e.g., :token).",
+          "No runtime error occurs; the format simply does not substitute the value."
+        ],
+        "majorError": false,
+        "reason": "You gave a vague answer that doesn't explain what happens to the token or the output string.",
+        "followUp": "What exact text appears in the log line when the regex fails to match a token?"
+      },
+      "llmCalls": [
+        {
+          "provider": "groq",
+          "status": 200,
+          "groqRequestsLeftToday": "65",
+          "rawReply": "{\n  \"points\": [\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    }\n  ],\n  \"majorError\": false,\n  \"reason\": \"You gave a vague answer that doesn't explain what happens to the token or the output string.\",\n  \"followUp\": \"What exact text appears in the log line when the regex fails to match a token?\"\n}"
+        }
+      ]
+    },
+    {
+      "answer": "wrong",
+      "run": 1,
+      "status": 200,
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "When true, the request is logged as soon as it arrives.",
+          "When false, logging waits until response headers are set and the response finishes.",
+          "The code uses onHeaders and onFinished to defer logging in the false case."
+        ],
+        "majorError": true,
+        "reason": "You said immediate makes the server send the response faster, but it actually controls when logging occurs.",
+        "followUp": ""
+      },
+      "llmCalls": [
+        {
+          "provider": "groq",
+          "status": 200,
+          "groqRequestsLeftToday": "64",
+          "rawReply": "{\n  \"points\": [\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    }\n  ],\n  \"majorError\": true,\n  \"reason\": \"You said immediate makes the server send the response faster, but it actually controls when logging occurs.\",\n  \"followUp\": \"Can you explain when logRequest is called when immediate is true versus false?\"\n}"
+        }
+      ]
+    },
+    {
+      "answer": "good",
+      "run": 2,
+      "status": 200,
+      "result": {
+        "verdict": "partial",
+        "pointsCovered": [
+          "When true, the request is logged as soon as it arrives."
+        ],
+        "pointsMissed": [
+          "When false, logging waits until response headers are set and the response finishes.",
+          "The code uses onHeaders and onFinished to defer logging in the false case."
+        ],
+        "majorError": false,
+        "reason": "You explained the true case correctly but did not mention that the false case also logs when headers are set using onHeaders.",
+        "followUp": "Can you describe what onHeaders does in the false case?"
+      },
+      "llmCalls": [
+        {
+          "provider": "groq",
+          "status": 200,
+          "groqRequestsLeftToday": "63",
+          "rawReply": "{\n  \"points\": [\n    {\n      \"covered\": true,\n      \"quote\": \"if it is true it logs straight away when the request comes in, before the response is done.\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"if false it waits for the response to finish so it can log the status and the time taken\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    }\n  ],\n  \"majorError\": false,\n  \"reason\": \"You explained the true case correctly but did not mention that the false case also logs when headers are set using onHeaders.\",\n  \"followUp\": \"Can you describe what onHeaders does in the false case?\"\n}"
+        }
+      ]
+    },
+    {
+      "answer": "vague",
+      "run": 2,
+      "status": 200,
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "The token would remain unchanged in the generated string.",
+          "The resulting log line would contain the raw token placeholder (e.g., :token).",
+          "No runtime error occurs; the format simply does not substitute the value."
+        ],
+        "majorError": false,
+        "reason": "You gave a vague answer and did not explain that the token would stay unchanged, appear as the raw placeholder, and cause no runtime error.",
+        "followUp": "What exact text would appear in the log line if the regex does not match a token?"
+      },
+      "llmCalls": [
+        {
+          "provider": "groq",
+          "status": 200,
+          "groqRequestsLeftToday": "62",
+          "rawReply": "{\n  \"points\": [\n    {\n      \"covered\": false,\n      \"quote\": \"um I think it would mess up the format somehow\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"um I think it would mess up the format somehow\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"um I think it would mess up the format somehow\"\n    }\n  ],\n  \"majorError\": false,\n  \"reason\": \"You gave a vague answer and did not explain that the token would stay unchanged, appear as the raw placeholder, and cause no runtime error.\",\n  \"followUp\": \"What exact text would appear in the log line if the regex does not match a token?\"\n}"
+        }
+      ]
+    },
+    {
+      "answer": "wrong",
+      "run": 2,
+      "status": 200,
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "When true, the request is logged as soon as it arrives.",
+          "When false, logging waits until response headers are set and the response finishes.",
+          "The code uses onHeaders and onFinished to defer logging in the false case."
+        ],
+        "majorError": true,
+        "reason": "You said immediate makes the server send the response faster, but it actually only changes when the request is logged.",
+        "followUp": ""
+      },
+      "llmCalls": [
+        {
+          "provider": "groq",
+          "status": 200,
+          "groqRequestsLeftToday": "61",
+          "rawReply": "{\n  \"points\": [\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    }\n  ],\n  \"majorError\": true,\n  \"reason\": \"You said immediate makes the server send the response faster, but it actually only changes when the request is logged.\",\n  \"followUp\": \"Can you explain how the immediate flag changes when the request is logged?\"\n}"
+        }
+      ]
+    },
+    {
+      "answer": "good",
+      "run": 3,
+      "status": 200,
+      "result": {
+        "verdict": "defended",
+        "pointsCovered": [
+          "When true, the request is logged as soon as it arrives.",
+          "When false, logging waits until response headers are set and the response finishes."
+        ],
+        "pointsMissed": [
+          "The code uses onHeaders and onFinished to defer logging in the false case."
+        ],
+        "majorError": false,
+        "reason": "You explained the true and false behavior but didn’t mention the onHeaders/onFinished functions used for deferring.",
+        "followUp": ""
+      },
+      "llmCalls": [
+        {
+          "provider": "groq",
+          "status": 200,
+          "groqRequestsLeftToday": "60",
+          "rawReply": "{\n  \"points\": [\n    {\n      \"covered\": true,\n      \"quote\": \"if it is true it logs straight away when the request comes in, before the response is done.\"\n    },\n    {\n      \"covered\": true,\n      \"quote\": \"if false it waits for the response to finish so it can log the status and the time taken\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    }\n  ],\n  \"majorError\": false,\n  \"reason\": \"You explained the true and false behavior but didn’t mention the onHeaders/onFinished functions used for deferring.\",\n  \"followUp\": \"Can you describe how onHeaders and onFinished are used when immediate is false?\"\n}"
+        }
+      ]
+    },
+    {
+      "answer": "vague",
+      "run": 3,
+      "status": 200,
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "The token would remain unchanged in the generated string.",
+          "The resulting log line would contain the raw token placeholder (e.g., :token).",
+          "No runtime error occurs; the format simply does not substitute the value."
+        ],
+        "majorError": false,
+        "reason": "You gave a vague answer that doesn't explain what happens to the token or the output string.",
+        "followUp": "What will the output contain for a token that the regex does not match?"
+      },
+      "llmCalls": [
+        {
+          "provider": "groq",
+          "status": 200,
+          "groqRequestsLeftToday": "59",
+          "rawReply": "{\n  \"points\": [\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    }\n  ],\n  \"majorError\": false,\n  \"reason\": \"You gave a vague answer that doesn't explain what happens to the token or the output string.\",\n  \"followUp\": \"What will the output contain for a token that the regex does not match?\"\n}"
+        }
+      ]
+    },
+    {
+      "answer": "wrong",
+      "run": 3,
+      "status": 200,
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "When true, the request is logged as soon as it arrives.",
+          "When false, logging waits until response headers are set and the response finishes.",
+          "The code uses onHeaders and onFinished to defer logging in the false case."
+        ],
+        "majorError": true,
+        "reason": "You said immediate makes the server send the response faster, but it actually controls when logging occurs.",
+        "followUp": ""
+      },
+      "llmCalls": [
+        {
+          "provider": "groq",
+          "status": 200,
+          "groqRequestsLeftToday": "58",
+          "rawReply": "{\n  \"points\": [\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    }\n  ],\n  \"majorError\": true,\n  \"reason\": \"You said immediate makes the server send the response faster, but it actually controls when logging occurs.\",\n  \"followUp\": \"Can you explain how the immediate option changes when the request is logged?\"\n}"
+        }
+      ]
+    },
+    {
+      "answer": "good",
+      "run": 4,
+      "status": 200,
+      "result": {
+        "verdict": "defended",
+        "pointsCovered": [
+          "When true, the request is logged as soon as it arrives.",
+          "When false, logging waits until response headers are set and the response finishes."
+        ],
+        "pointsMissed": [
+          "The code uses onHeaders and onFinished to defer logging in the false case."
+        ],
+        "majorError": false,
+        "reason": "You explained the true case correctly and noted that logging waits for the response when false, but you did not mention the onHeaders function.",
+        "followUp": ""
+      },
+      "llmCalls": [
+        {
+          "provider": "groq",
+          "status": 200,
+          "groqRequestsLeftToday": "57",
+          "rawReply": "{\n  \"points\": [\n    {\n      \"covered\": true,\n      \"quote\": \"if it is true it logs straight away when the request comes in, before the response is done.\"\n    },\n    {\n      \"covered\": true,\n      \"quote\": \"if false it waits for the response to finish so it can log the status and the time taken\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    }\n  ],\n  \"majorError\": false,\n  \"reason\": \"You explained the true case correctly and noted that logging waits for the response when false, but you did not mention the onHeaders function.\",\n  \"followUp\": \"Can you explain how onHeaders is used when immediate is false?\"\n}"
+        }
+      ]
+    },
+    {
+      "answer": "vague",
+      "run": 4,
+      "status": 200,
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "The token would remain unchanged in the generated string.",
+          "The resulting log line would contain the raw token placeholder (e.g., :token).",
+          "No runtime error occurs; the format simply does not substitute the value."
+        ],
+        "majorError": false,
+        "reason": "You gave a vague answer and did not explain that the token would stay unchanged and appear as the raw placeholder without causing an error.",
+        "followUp": "What exactly would appear in the output string if the regex does not match a token?"
+      },
+      "llmCalls": [
+        {
+          "provider": "groq",
+          "status": 200,
+          "groqRequestsLeftToday": "56",
+          "rawReply": "{\n  \"points\": [\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    }\n  ],\n  \"majorError\": false,\n  \"reason\": \"You gave a vague answer and did not explain that the token would stay unchanged and appear as the raw placeholder without causing an error.\",\n  \"followUp\": \"What exactly would appear in the output string if the regex does not match a token?\"\n}"
+        }
+      ]
+    },
+    {
+      "answer": "wrong",
+      "run": 4,
+      "status": 200,
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "When true, the request is logged as soon as it arrives.",
+          "When false, logging waits until response headers are set and the response finishes.",
+          "The code uses onHeaders and onFinished to defer logging in the false case."
+        ],
+        "majorError": true,
+        "reason": "You said immediate makes the server send the response faster, but it actually only changes when logging occurs.",
+        "followUp": ""
+      },
+      "llmCalls": [
+        {
+          "provider": "groq",
+          "status": 200,
+          "groqRequestsLeftToday": "55",
+          "rawReply": "{\n  \"points\": [\n    {\n      \"covered\": false,\n      \"quote\": \"immediate makes the server send the response faster by skipping the queue\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    }\n  ],\n  \"majorError\": true,\n  \"reason\": \"You said immediate makes the server send the response faster, but it actually only changes when logging occurs.\",\n  \"followUp\": \"Can you explain what the code does when immediate is true versus when it is false?\"\n}"
+        }
+      ]
+    },
+    {
+      "answer": "good",
+      "run": 5,
+      "status": 200,
+      "result": {
+        "verdict": "defended",
+        "pointsCovered": [
+          "When true, the request is logged as soon as it arrives.",
+          "When false, logging waits until response headers are set and the response finishes."
+        ],
+        "pointsMissed": [
+          "The code uses onHeaders and onFinished to defer logging in the false case."
+        ],
+        "majorError": false,
+        "reason": "You explained the true case correctly and noted logging is deferred when false, but you didn’t mention the onHeaders/onFinished functions used for that.",
+        "followUp": ""
+      },
+      "llmCalls": [
+        {
+          "provider": "groq",
+          "status": 200,
+          "groqRequestsLeftToday": "54",
+          "rawReply": "{\n  \"points\": [\n    {\n      \"covered\": true,\n      \"quote\": \"if it is true it logs straight away when the request comes in, before the response is done.\"\n    },\n    {\n      \"covered\": true,\n      \"quote\": \"if false it waits for the response to finish so it can log the status and the time taken\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    }\n  ],\n  \"majorError\": false,\n  \"reason\": \"You explained the true case correctly and noted logging is deferred when false, but you didn’t mention the onHeaders/onFinished functions used for that.\",\n  \"followUp\": \"Can you describe how onHeaders and onFinished are used when immediate is false?\"\n}"
+        }
+      ]
+    },
+    {
+      "answer": "vague",
+      "run": 5,
+      "status": 200,
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "The token would remain unchanged in the generated string.",
+          "The resulting log line would contain the raw token placeholder (e.g., :token).",
+          "No runtime error occurs; the format simply does not substitute the value."
+        ],
+        "majorError": false,
+        "reason": "You didn't explain that the token would stay unchanged and appear as the placeholder without causing an error.",
+        "followUp": "What exactly appears in the output when the regex fails to match a token?"
+      },
+      "llmCalls": [
+        {
+          "provider": "groq",
+          "status": 200,
+          "groqRequestsLeftToday": "53",
+          "rawReply": "{\n  \"points\": [\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    }\n  ],\n  \"majorError\": false,\n  \"reason\": \"You didn't explain that the token would stay unchanged and appear as the placeholder without causing an error.\",\n  \"followUp\": \"What exactly appears in the output when the regex fails to match a token?\"\n}"
+        }
+      ]
+    },
+    {
+      "answer": "wrong",
+      "run": 5,
+      "status": 200,
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "When true, the request is logged as soon as it arrives.",
+          "When false, logging waits until response headers are set and the response finishes.",
+          "The code uses onHeaders and onFinished to defer logging in the false case."
+        ],
+        "majorError": true,
+        "reason": "You said immediate makes the server send the response faster, but it actually controls when logging occurs.",
+        "followUp": ""
+      },
+      "llmCalls": [
+        {
+          "provider": "groq",
+          "status": 200,
+          "groqRequestsLeftToday": "52",
+          "rawReply": "{\n  \"points\": [\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    }\n  ],\n  \"majorError\": true,\n  \"reason\": \"You said immediate makes the server send the response faster, but it actually controls when logging occurs.\",\n  \"followUp\": \"What does the code do for logging when immediate is true and when it is false?\"\n}"
+        }
+      ]
+    }
+  ]
+}

@@ -1,3 +1,11 @@
 .env
 node_modules/
 .vercel/
+
+# Audio test files and tools (see evaluation/audio/SOURCES.md)
+*.wav
+*.mp3
+*.flac
+*.ogg
+evaluation/audio/.venv/
+evaluation/audio/models/
