@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Defend Your Code</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Defend Your Code</h1>
+    <p>Paste a public GitHub repo and get asked about specific lines in it.</p>
+
+    <form id="repo-form">
+      <label for="repo-url">GitHub repo URL</label>
+      <div class="row">
+        <input id="repo-url" type="url" required maxlength="200" placeholder="https://github.com/owner/repo">
+        <button id="load-button">Get questions</button>
+      </div>
+    </form>
+
+    <p id="status" role="status"></p>
+    <section id="questions"></section>
+  </main>
+</body>
+</html>
