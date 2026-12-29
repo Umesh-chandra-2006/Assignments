@@ -1,0 +1,148 @@
+{
+  "note": "Full exam from synthetic speech files through installed Chrome's real speech recognition, graded by the real model. Not a live microphone, not a real student.",
+  "date": "2026-12-29T11:44:44.900Z",
+  "mainModel": "gemini-3.5-flash-lite",
+  "plan": [
+    [
+      "c1-good",
+      "q3-dont-know"
+    ],
+    [
+      "c2-other-reason",
+      "q3-dont-know"
+    ],
+    [
+      "c3-partial",
+      "c3-followup"
+    ]
+  ],
+  "verdicts": [
+    "1. Defended",
+    "2. Not defended",
+    "3. Defended"
+  ],
+  "grades": [
+    {
+      "question": "What happens when a running task finishes and calls next?",
+      "transcript": "when one task is done the active count goes down by one and then the next waiting task in a cue starts",
+      "status": 200,
+      "result": {
+        "verdict": "defended",
+        "pointsCovered": [
+          "It decreases the active task count",
+          "It triggers the next function in the queue to run"
+        ],
+        "pointsMissed": [],
+        "majorError": false,
+        "reason": "You correctly explained that finishing a task decreases the active count and starts the next queued task.",
+        "followUp": ""
+      }
+    },
+    {
+      "question": "Why does the runner wrap the function call in an immediate async IIFE instead of awaiting it directly?",
+      "transcript": "if the function 1000 directly he sink vapour turns it into a rejected promise so the Limited does not cry",
+      "status": 200,
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "It ensures synchronous execution up to the first await inside the wrapper",
+          "It immediately returns the resulting promise to the caller before yielding"
+        ],
+        "majorError": true,
+        "reason": "You stated that the code turns things into a rejected promise, which is incorrect.",
+        "followUp": ""
+      }
+    },
+    {
+      "question": "What happens when clearQueue is called if rejectOnClear is set to false?",
+      "transcript": "you just empty is the q so the waiting task never end",
+      "status": 200,
+      "result": {
+        "verdict": "defended",
+        "pointsCovered": [
+          "It clears the queue without triggering rejections",
+          "Pending promises are left hanging indefinitely"
+        ],
+        "pointsMissed": [],
+        "majorError": false,
+        "reason": "You correctly explained that clearing the queue without rejection leaves the waiting tasks unfinished.",
+        "followUp": ""
+      }
+    }
+  ],
+  "audioLog": [
+    {
+      "ms": 7821,
+      "event": "listening",
+      "detail": ""
+    },
+    {
+      "ms": 8685,
+      "event": "clip started",
+      "detail": "c1-good"
+    },
+    {
+      "ms": 16235,
+      "event": "clip ended",
+      "detail": "c1-good"
+    },
+    {
+      "ms": 20340,
+      "event": "recognition ended",
+      "detail": ""
+    },
+    {
+      "ms": 21552,
+      "event": "graded"
+    },
+    {
+      "ms": 28496,
+      "event": "listening",
+      "detail": ""
+    },
+    {
+      "ms": 29357,
+      "event": "clip started",
+      "detail": "c2-other-reason"
+    },
+    {
+      "ms": 38133,
+      "event": "clip ended",
+      "detail": "c2-other-reason"
+    },
+    {
+      "ms": 42164,
+      "event": "recognition ended",
+      "detail": ""
+    },
+    {
+      "ms": 43502,
+      "event": "graded"
+    },
+    {
+      "ms": 48577,
+      "event": "listening",
+      "detail": ""
+    },
+    {
+      "ms": 49410,
+      "event": "clip started",
+      "detail": "c3-partial"
+    },
+    {
+      "ms": 53567,
+      "event": "clip ended",
+      "detail": "c3-partial"
+    },
+    {
+      "ms": 57598,
+      "event": "recognition ended",
+      "detail": ""
+    },
+    {
+      "ms": 59006,
+      "event": "graded"
+    }
+  ]
+}

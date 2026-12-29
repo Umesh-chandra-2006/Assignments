@@ -1,6 +1,7 @@
 {
   "note": "Full exam from synthetic speech files through installed Chrome's real speech recognition, graded by the real model. Not a live microphone, not a real student.",
-  "date": "2026-12-29T11:35:11.223Z",
+  "date": "2026-12-29T11:46:36.714Z",
+  "mainModel": "gemini-3.5-flash-lite",
   "plan": [
     [
       "q1-good-pause",
@@ -20,55 +21,33 @@
     ]
   ],
   "verdicts": [
-    "Partly defended",
-    "Defended",
-    "Not defended",
-    "Not defended"
+    "1. Defended",
+    "3. Not defended",
+    "2. Partly defended",
+    "4. Not defended"
   ],
   "grades": [
     {
       "question": "What happens when the immediate option is set to true versus false?",
-      "transcript": "if it is true it log straight away when a request comes in if it is false it waits until the responses finished so can lock the status on the time taken",
+      "transcript": "if it is true it Lux straight away when a request comes in if it is false it waits until the respons is finished so can lock the status on the time taken",
       "status": 200,
       "result": {
-        "verdict": "partial",
+        "verdict": "defended",
         "pointsCovered": [
-          "When true, the request is logged as soon as it arrives."
+          "When true, the request is logged as soon as it arrives.",
+          "When false, logging waits until response headers are set and the response finishes."
         ],
         "pointsMissed": [
-          "When false, logging waits until response headers are set and the response finishes.",
           "The code uses onHeaders and onFinished to defer logging in the false case."
         ],
         "majorError": false,
-        "reason": "You explained the true case correctly but did not mention that the false case uses onHeaders and onFinished to defer logging.",
-        "followUp": "Can you describe how onHeaders and onFinished are used when immediate is false?"
-      }
-    },
-    {
-      "question": "What happens when the immediate option is set to true versus false?",
-      "transcript": "if it is true it log straight away when a request comes in if it is false it waits until the responses finished so can lock the status on the time taken",
-      "followUp": {
-        "question": "Can you describe how onHeaders and onFinished are used when immediate is false?",
-        "transcript": "I don't know"
-      },
-      "status": 200,
-      "result": {
-        "verdict": "partial",
-        "pointsCovered": [
-          "When true, the request is logged as soon as it arrives."
-        ],
-        "pointsMissed": [
-          "When false, logging waits until response headers are set and the response finishes.",
-          "The code uses onHeaders and onFinished to defer logging in the false case."
-        ],
-        "majorError": false,
-        "reason": "You explained the true case correctly but did not mention that the false case also logs after headers are set and you did not describe the use of onHeaders and onFinished.",
+        "reason": "You correctly explained what happens when immediate is true and false, but you missed mentioning how onHeaders and onFinished are used to defer logging.",
         "followUp": ""
       }
     },
     {
       "question": "What would happen if the regular expression used in compile failed to match a token syntax?",
-      "transcript": "I think it would miss up the format someh",
+      "transcript": "I think it would miss up the format somehow",
       "status": 200,
       "result": {
         "verdict": "not_defended",
@@ -79,28 +58,29 @@
           "No runtime error occurs; the format simply does not substitute the value."
         ],
         "majorError": false,
-        "reason": "You gave a vague answer that does not explain what happens to the token or the output.",
-        "followUp": "What would the output contain for a token that the regex does not match?"
+        "reason": "You did not explain what happens to the unmatched token or how the output is affected.",
+        "followUp": "Can you explain what appears in the final output if a token does not match the expression?"
       }
     },
     {
       "question": "What would happen if the regular expression used in compile failed to match a token syntax?",
-      "transcript": "I think it would miss up the format someh",
+      "transcript": "I think it would miss up the format somehow",
       "followUp": {
-        "question": "What would the output contain for a token that the regex does not match?",
-        "transcript": "Thokar name would just say explain text in the logline even not crash"
+        "question": "Can you explain what appears in the final output if a token does not match the expression?",
+        "transcript": "token name would just say yes playing text in the logline even not crash"
       },
       "status": 200,
       "result": {
-        "verdict": "defended",
+        "verdict": "partial",
         "pointsCovered": [
+          "The resulting log line would contain the raw token placeholder (e.g., :token)."
+        ],
+        "pointsMissed": [
           "The token would remain unchanged in the generated string.",
-          "The resulting log line would contain the raw token placeholder (e.g., :token).",
           "No runtime error occurs; the format simply does not substitute the value."
         ],
-        "pointsMissed": [],
         "majorError": false,
-        "reason": "You explained that an unmatched token stays as its placeholder in the log line and does not cause a runtime error.",
+        "reason": "You mentioned that the placeholder remains as plain text in the log line, but you missed explaining that the unmatched token stays unchanged and does not cause a runtime error.",
         "followUp": ""
       }
     },
@@ -123,28 +103,15 @@
     },
     {
       "question": "What breaks if headersSent always returned false even after the response is sent?",
-      "transcript": "send makes the server send the headers 2 times so the brouser becomes slow",
-      "status": 200,
+      "transcript": "hiddensain makes the server send the head is two times so the browser becomes slow",
+      "status": 502,
       "result": {
-        "verdict": "not_defended",
-        "pointsCovered": [],
-        "pointsMissed": [
-          "Status‑related tokens would be undefined, causing '-' in logs.",
-          "The dev format would never show colored status codes.",
-          "Any logic that depends on knowing whether headers were sent would be inaccurate."
-        ],
-        "majorError": false,
-        "reason": "You did not explain how always returning false would affect status‑related tokens, colored output, or any logic that relies on header‑sent checks.",
-        "followUp": "What would happen to status tokens and colored output if headersSent always returned false?"
+        "error": "The AI model is not responding properly. Please try again in a minute."
       }
     },
     {
       "question": "What breaks if headersSent always returned false even after the response is sent?",
-      "transcript": "send makes the server send the headers 2 times so the brouser becomes slow",
-      "followUp": {
-        "question": "What would happen to status tokens and colored output if headersSent always returned false?",
-        "transcript": "I don't know"
-      },
+      "transcript": "hiddensain makes the server send the head is two times so the browser becomes slow",
       "status": 200,
       "result": {
         "verdict": "not_defended",
@@ -155,178 +122,134 @@
           "Any logic that depends on knowing whether headers were sent would be inaccurate."
         ],
         "majorError": true,
-        "reason": "You said the server would send headers twice and slow the browser, which is not what would break when headersSent always returns false.",
+        "reason": "You claimed that headersSent causes headers to be sent twice and slows down the browser, which is incorrect.",
         "followUp": ""
       }
     }
   ],
   "audioLog": [
     {
-      "ms": 9427,
+      "ms": 7754,
       "event": "listening",
       "detail": ""
     },
     {
-      "ms": 10330,
+      "ms": 8685,
       "event": "clip started",
       "detail": "q1-good-pause"
     },
     {
-      "ms": 23228,
+      "ms": 23283,
       "event": "clip ended",
       "detail": "q1-good-pause"
     },
     {
-      "ms": 27566,
+      "ms": 27447,
       "event": "recognition ended",
       "detail": ""
     },
     {
-      "ms": 29346,
+      "ms": 29030,
       "event": "graded"
     },
     {
-      "ms": 35313,
+      "ms": 34885,
       "event": "listening",
       "detail": ""
     },
     {
-      "ms": 36132,
-      "event": "clip started",
-      "detail": "q3-dont-know"
-    },
-    {
-      "ms": 37083,
-      "event": "clip ended",
-      "detail": "q3-dont-know"
-    },
-    {
-      "ms": 41181,
-      "event": "recognition ended",
-      "detail": ""
-    },
-    {
-      "ms": 41962,
-      "event": "graded"
-    },
-    {
-      "ms": 47806,
-      "event": "listening",
-      "detail": ""
-    },
-    {
-      "ms": 48641,
+      "ms": 35710,
       "event": "clip started",
       "detail": "q2-vague"
     },
     {
-      "ms": 51259,
+      "ms": 39219,
       "event": "clip ended",
       "detail": "q2-vague"
     },
     {
-      "ms": 55521,
+      "ms": 43446,
       "event": "recognition ended",
       "detail": ""
     },
     {
-      "ms": 56159,
+      "ms": 44608,
       "event": "graded"
     },
     {
-      "ms": 61012,
+      "ms": 50669,
       "event": "listening",
       "detail": ""
     },
     {
-      "ms": 61856,
+      "ms": 51516,
       "event": "clip started",
       "detail": "q2-followup-good"
     },
     {
-      "ms": 66842,
+      "ms": 57342,
       "event": "clip ended",
       "detail": "q2-followup-good"
     },
     {
-      "ms": 71018,
+      "ms": 61490,
       "event": "recognition ended",
       "detail": ""
     },
     {
-      "ms": 71798,
+      "ms": 62910,
       "event": "graded"
     },
     {
-      "ms": 78130,
+      "ms": 69375,
       "event": "listening",
       "detail": ""
     },
     {
-      "ms": 78939,
+      "ms": 70189,
       "event": "clip started",
       "detail": "q3-dont-know"
     },
     {
-      "ms": 79898,
+      "ms": 71764,
       "event": "clip ended",
       "detail": "q3-dont-know"
     },
     {
-      "ms": 83969,
+      "ms": 75956,
       "event": "recognition ended",
       "detail": ""
     },
     {
-      "ms": 83977,
+      "ms": 75965,
       "event": "graded"
     },
     {
-      "ms": 89610,
+      "ms": 81646,
       "event": "listening",
       "detail": ""
     },
     {
-      "ms": 90436,
+      "ms": 82499,
       "event": "clip started",
       "detail": "q4-wrong"
     },
     {
-      "ms": 95162,
+      "ms": 88126,
       "event": "clip ended",
       "detail": "q4-wrong"
     },
     {
-      "ms": 99440,
+      "ms": 92042,
       "event": "recognition ended",
       "detail": ""
     },
     {
-      "ms": 100207,
+      "ms": 93088,
       "event": "graded"
     },
     {
-      "ms": 106219,
-      "event": "listening",
-      "detail": ""
-    },
-    {
-      "ms": 107031,
-      "event": "clip started",
-      "detail": "q3-dont-know"
-    },
-    {
-      "ms": 107983,
-      "event": "clip ended",
-      "detail": "q3-dont-know"
-    },
-    {
-      "ms": 112051,
-      "event": "recognition ended",
-      "detail": ""
-    },
-    {
-      "ms": 112742,
+      "ms": 109460,
       "event": "graded"
     }
   ]

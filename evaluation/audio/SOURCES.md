@@ -11,7 +11,8 @@ No audio is committed. `.gitignore` excludes the clips and models; the text resu
   See the `COPYING` file at the source.
 - Change made: converted with ffmpeg to 48 kHz, 16-bit mono, because Chrome could not decode the originals.
 - Not used: speakers `axb` and `slp`, because no licence file came with them.
-- I did not use Common Voice or Svarah, which I expected to need a login. I did not check their current terms.
+- Not used: AI4Bharat Svarah, because its Hugging Face page is gated (access must be requested), and Common Voice,
+  because I found no direct download without an account.
 - Limits: one speaker, a studio recording, and no programming words.
 
 ## Synthetic speech: Kokoro

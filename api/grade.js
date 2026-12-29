@@ -18,7 +18,7 @@ For each expected point, in the order given:
 The transcript comes from speech recognition, which garbles code terms. "use state" means useState and "a sink" may mean async. Use the identifiers to work out likely mishearings, and give the student the benefit of the doubt on garbled words. Do not invent reasoning they did not give.
 
 Also return:
-- "majorError": true only if the student states something clearly false about what this code does. Missing details, vagueness, mishearings and "I don't know" are not major errors.
+- "majorError": true only if the student states something clearly false about what this code does. Missing details, vagueness, mishearings and "I don't know" are not major errors. A true reason that is not among the expected points is not an error either: check it against the code itself, say in "reason" that it is true but not what was asked, and use "followUp" to steer them to the expected idea. If you are unsure whether a statement is false, it is not a major error.
 - "reason": one plain sentence, addressed to the student as "You", about what they explained or missed. If majorError is true, say what was wrong.
 - "followUp": one short question, under 25 words and easy to say aloud, that lets them clear up what is missing without giving away the answer. Ask about behaviour or reasons, never about function names. Only use it when the answer is incomplete or vague. If the answer is complete, wrong, or they do not know, use an empty string.
 

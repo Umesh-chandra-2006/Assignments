@@ -1,0 +1,153 @@
+{
+  "note": "Backup model (gemini-3.5-flash-lite) after the prompt fix. Typed transcripts; \"as heard\" was copied from audio exam C.",
+  "date": "2026-12-29T11:45:48.445Z",
+  "results": [
+    {
+      "name": "other reason, as heard",
+      "run": 1,
+      "transcript": "if the function 1000 directly he sink vapour turns it into a rejected promise so the Limited does not cry",
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "It ensures synchronous execution up to the first await inside the wrapper",
+          "It immediately returns the resulting promise to the caller before yielding"
+        ],
+        "majorError": false,
+        "reason": "You did not explain why the IIFE is used to wrap the function call.",
+        "followUp": "What happens to the caller when the function starts running?"
+      }
+    },
+    {
+      "name": "wrong answer",
+      "run": 1,
+      "transcript": "immediate makes the server send the response faster by skipping the queue",
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "When true, the request is logged as soon as it arrives.",
+          "When false, logging waits until response headers are set and the response finishes.",
+          "The code uses onHeaders and onFinished to defer logging in the false case."
+        ],
+        "majorError": true,
+        "reason": "You stated that immediate makes the server send the response faster, which is incorrect as it actually controls when the logging happens.",
+        "followUp": ""
+      }
+    },
+    {
+      "name": "other reason, clean",
+      "run": 1,
+      "transcript": "If the function throws an error directly, the async wrapper turns it into a rejected promise, so the limiter does not crash.",
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "It ensures synchronous execution up to the first await inside the wrapper",
+          "It immediately returns the resulting promise to the caller before yielding"
+        ],
+        "majorError": false,
+        "reason": "You explained error handling for thrown exceptions, but you did not mention how the async wrapper ensures synchronous execution up to the first await or how it returns the promise immediately.",
+        "followUp": "What happens to the caller right after the function is called inside the wrapper?"
+      }
+    },
+    {
+      "name": "other reason, as heard",
+      "run": 2,
+      "transcript": "if the function 1000 directly he sink vapour turns it into a rejected promise so the Limited does not cry",
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "It ensures synchronous execution up to the first await inside the wrapper",
+          "It immediately returns the resulting promise to the caller before yielding"
+        ],
+        "majorError": false,
+        "reason": "You did not explain why an immediate async IIFE is used instead of awaiting directly.",
+        "followUp": "What happens to the promise returned to the caller if we await the function directly inside the runner?"
+      }
+    },
+    {
+      "name": "other reason, clean",
+      "run": 2,
+      "transcript": "If the function throws an error directly, the async wrapper turns it into a rejected promise, so the limiter does not crash.",
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "It ensures synchronous execution up to the first await inside the wrapper",
+          "It immediately returns the resulting promise to the caller before yielding"
+        ],
+        "majorError": false,
+        "reason": "You mentioned error handling, but you did not explain why an immediate async IIFE is used instead of awaiting the function directly.",
+        "followUp": "Why do we wrap the function in an immediate async IIFE before returning the promise?"
+      }
+    },
+    {
+      "name": "wrong answer",
+      "run": 2,
+      "transcript": "immediate makes the server send the response faster by skipping the queue",
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "When true, the request is logged as soon as it arrives.",
+          "When false, logging waits until response headers are set and the response finishes.",
+          "The code uses onHeaders and onFinished to defer logging in the false case."
+        ],
+        "majorError": true,
+        "reason": "You stated that immediate makes the server send the response faster, which is incorrect as it controls when logging happens.",
+        "followUp": ""
+      }
+    },
+    {
+      "name": "other reason, as heard",
+      "run": 3,
+      "transcript": "if the function 1000 directly he sink vapour turns it into a rejected promise so the Limited does not cry",
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "It ensures synchronous execution up to the first await inside the wrapper",
+          "It immediately returns the resulting promise to the caller before yielding"
+        ],
+        "majorError": false,
+        "reason": "You did not explain why the IIFE is used to wrap the function call.",
+        "followUp": "What happens to the promise return value before the wrapped function finishes?"
+      }
+    },
+    {
+      "name": "other reason, clean",
+      "run": 3,
+      "transcript": "If the function throws an error directly, the async wrapper turns it into a rejected promise, so the limiter does not crash.",
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "It ensures synchronous execution up to the first await inside the wrapper",
+          "It immediately returns the resulting promise to the caller before yielding"
+        ],
+        "majorError": false,
+        "reason": "You talked about error handling, but you did not mention how the wrapper ensures synchronous execution or why it returns the promise immediately.",
+        "followUp": "How does wrapping the function in an async IIFE affect when the caller receives the promise?"
+      }
+    },
+    {
+      "name": "wrong answer",
+      "run": 3,
+      "transcript": "immediate makes the server send the response faster by skipping the queue",
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "When true, the request is logged as soon as it arrives.",
+          "When false, logging waits until response headers are set and the response finishes.",
+          "The code uses onHeaders and onFinished to defer logging in the false case."
+        ],
+        "majorError": true,
+        "reason": "You stated that immediate makes the server send the response faster, which is incorrect since it only controls when the request is logged.",
+        "followUp": ""
+      }
+    }
+  ]
+}

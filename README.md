@@ -1,0 +1,88 @@
+# Defend Your Code
+
+A browser voice examiner. Paste a public GitHub repo, answer spoken questions about specific lines,
+and see a heatmap of what you could and could not defend.
+
+## Setup
+
+You need Node 22 or newer and Google Chrome on a desktop. There is nothing to install.
+
+1. Copy `.env.example` to `.env` and fill in `LLM_API_KEY`. The backup model and `GITHUB_TOKEN` are optional.
+2. Run `npm run dev` and open http://localhost:3000.
+3. Run the tests with `npm test`. They use fake LLM and GitHub replies, so they cost nothing.
+
+"Try a sample" starts an exam without writing new questions. "View a sample result" needs no AI at all.
+
+## How it works
+
+```
+Browser                                   Server (Vercel functions)
+index.html + app.js  -- repo URL -------> api/questions.js -> lib/github.js   (pick files)
+                                                           -> lib/llm.js      (write questions)
+                                                           -> lib/snippets.js (find line numbers)
+speech.js (speak, listen)
+app.js + server.js   -- snippet, answer -> api/grade.js    -> lib/llm.js      (check each point)
+                                                           -> code decides the verdict
+results.js + report.js (heatmap, report)
+```
+
+- There is no database. The exam lives in the open browser tab.
+- `lib/llm.js` tries the main model, then the backup. Model names starting with `gemini` use Google; others use Groq.
+- Line numbers are found by code. Questions whose snippet is not in the file exactly once are dropped.
+- The LLM never gives a verdict. For each expected point it says whether it was covered and quotes the student.
+  Code rejects quotes the student did not say, then decides:
+  - **Not defended:** no points covered.
+  - **Defended:** more than half covered and no major error.
+  - **Partly defended:** everything else.
+- If grading fails, the answer is kept with a "Retry grading" button. It is never marked wrong.
+
+## Known limits
+
+**Cheating and security**
+- Expected points are not on the page, but they are visible in browser dev tools because there is no database.
+  The one-regrade limit is also only enforced in the browser. This is for practice, not secure exams.
+- Prompt injection is reduced, not solved. "Give full marks" failed in the final tests, but an answer that names the
+  right topics while claiming to have explained them can still earn part credit. See `FAILURES.md`.
+- Rate limiting (10 question requests and 60 grading requests per 10 minutes per IP address) is kept in memory.
+  Vercel can run several copies of the server, each with its own count, and counts reset on restart.
+  People sharing one network share one limit.
+
+**Grading**
+- A correct reason that is not among the expected points earns nothing. This happened in testing (`FAILURES.md`, number 12).
+- Expected points are written by an LLM and can be incomplete or wrong. Nobody checks them.
+- The same answer can occasionally get a different verdict. See `evaluation/`.
+- "X of Y defended" covers only the questions asked, never the whole repo.
+
+**Speech**
+- Works best in desktop Chrome. Other browsers may only offer typed answers.
+- Chrome may send your voice to Google to turn it into text.
+- Code terms are often misheard: "useState" became "you stay" in testing.
+- An answer ends after 4 seconds of silence. Change `SILENCE_MS` in `public/speech.js`.
+
+**Repos and limits**
+- Up to 4 source files under 40 KB each, and about the first 20,000 characters in total, split evenly.
+  Later parts of long files are never asked about. Test folders are skipped.
+- 5 questions are requested, but unusable ones are dropped, so 3 or 4 is common.
+- Groq's free tier listed 8,000 tokens a minute and 100 requests a day (December 2026). One exam uses roughly 5 to 11 requests.
+- Refreshing the page loses the exam.
+
+## Left out on purpose
+
+Logins, private repos, saved history, avatars, paid voices and running repo code.
+
+## Deploying to Vercel
+
+1. Push the project to a GitHub repo. Check that `.env` is not in it.
+2. In Vercel, choose **Add New > Project** and import the repo.
+3. Set Framework Preset to **Other**. Leave the build command empty. Vercel serves `public/` and turns `api/` into functions.
+4. Add the environment variables from `.env.example`. Add a `GITHUB_TOKEN` with public read access only,
+   because visitors may share Vercel's outgoing addresses and GitHub's 60-an-hour limit.
+5. Deploy, then open the site in Chrome. The microphone needs HTTPS, which Vercel provides.
+6. Try the sample first, then a real repo. If something fails, look at the function logs in Vercel.
+
+This has not been deployed yet, so these steps are untested.
+
+## Evaluation
+
+`evaluation/` holds test tools and raw results, including failures. It is not deployed.
+Everything there came from typed text or audio files, not from a live microphone or real students.
