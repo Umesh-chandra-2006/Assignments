@@ -1,4 +1,5 @@
 {
+  "mode": "viva",
   "repo": "expressjs/morgan",
   "files": [
     {

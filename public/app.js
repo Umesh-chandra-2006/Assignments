@@ -1,6 +1,7 @@
 import { requestQuestions, requestGrade, loadSavedFile } from "./server.js";
-import { canListen, microphoneAllowed, speak, stopSpeaking, listen } from "./speech.js";
-import { renderCode } from "./ui.js";
+import { canListen, microphoneAllowed, speak, stopSpeaking, listen, SILENCE_MS } from "./speech.js";
+import { element, renderCode } from "./ui.js";
+import { MODES, SAMPLE_MODES } from "./modes.js";
 import { renderResults } from "./results.js";
 
 const find = (id) => document.getElementById(id);
@@ -17,20 +18,52 @@ let listener = null; // the active listen() call
 let turn = 0;
 
 function showScreen(name) {
+  document.body.dataset.screen = name; // the CSS uses this for the cover page
   for (const screen of ["setup", "ready", "exam", "results"]) {
     find(`${screen}-screen`).hidden = screen !== name;
   }
 }
 
+// ---- Examiner picker ----
+const chosenMode = () => document.querySelector("[name=mode]:checked").value;
+const silenceMs = () => MODES[exam.mode].silenceMs || SILENCE_MS;
+
+// The page takes the examiner's colours, and shows a question they might ask.
+function showMode() {
+  const mode = MODES[chosenMode()];
+  document.body.dataset.mode = chosenMode();
+  find("hero-question").textContent = mode.example;
+  find("hero-tagline").textContent = mode.tagline;
+  updateSampleButton();
+}
+
+function updateSampleButton() {
+  const hasSample = SAMPLE_MODES.includes(chosenMode());
+  find("sample-exam-button").disabled = !hasSample;
+  find("sample-exam-button").textContent = hasSample ? "Try a sample repo" : "Sample repo: Viva and Roaster only";
+}
+
+for (const [id, mode] of Object.entries(MODES)) {
+  const label = element("label");
+  const input = element("input");
+  Object.assign(input, { type: "radio", name: "mode", value: id, checked: id === "viva" });
+  input.addEventListener("change", showMode);
+  label.append(input, element("span", mode.name));
+  find("modes").append(label);
+}
+showMode();
+
 // ---- Setup ----
 function showReady(loadedExam) {
   exam = loadedExam;
+  find("ready-mode").textContent = MODES[exam.mode].name;
+  find("ready-silence").textContent = silenceMs() / 1000;
   find("ready-title").textContent = `${exam.questions.length} questions about ${exam.repo}`;
   showScreen("ready");
 }
 
 async function runSetup(message, action) {
-  const buttons = find("setup-screen").querySelectorAll("button");
+  const buttons = find("setup-screen").querySelectorAll("button, [name=mode]");
   const status = find("setup-status");
   buttons.forEach((button) => { button.disabled = true; });
   status.classList.remove("error");
@@ -43,18 +76,22 @@ async function runSetup(message, action) {
     status.textContent = `${error.message} You can still try the sample.`;
   } finally {
     buttons.forEach((button) => { button.disabled = false; });
+    updateSampleButton(); // it may need to stay off
   }
 }
 
 find("repo-form").addEventListener("submit", (event) => {
   event.preventDefault();
   runSetup("Reading the repo and writing questions. This can take up to a minute.", async () => {
-    showReady(await requestQuestions(find("repo-url").value));
+    showReady(await requestQuestions(find("repo-url").value, chosenMode()));
   });
 });
 
 find("sample-exam-button").addEventListener("click", () => {
-  runSetup("Loading the sample.", async () => showReady(await loadSavedFile("sample-exam.json")));
+  runSetup("Loading the sample.", async () => {
+    const sample = await loadSavedFile("sample-exam.json");
+    showReady({ ...sample, mode: chosenMode() });
+  });
 });
 
 find("sample-result-button").addEventListener("click", () => {
@@ -64,6 +101,7 @@ find("sample-result-button").addEventListener("click", () => {
       loadSavedFile("sample-result.json"),
     ]);
     exam = sampleExam;
+    document.body.dataset.mode = exam.mode;
     answers = sampleResult.answers;
     showResults(sampleResult.note);
   });
@@ -103,6 +141,17 @@ function showQuestion(index) {
   ask();
 }
 
+// Called each time Chrome hears more words. The bars jump, and the countdown
+// to sending the answer starts again.
+function showHeard(text) {
+  find("transcript").textContent = text;
+  find("countdown").animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], silenceMs());
+  for (const bar of find("wave").children) {
+    bar.animate([{ transform: `scaleY(${Math.random()})` }, { transform: "scaleY(0.08)" }], 700);
+  }
+}
+for (let i = 0; i < 32; i++) find("wave").append(element("i"));
+
 // Speak the question (or its follow-up), then collect an answer.
 async function ask() {
   const myTurn = ++turn;
@@ -127,7 +176,7 @@ async function ask() {
 
   setState("Listening");
   try {
-    listener = listen((text) => { find("transcript").textContent = text; });
+    listener = listen(showHeard, silenceMs());
     const text = await listener.result;
     if (myTurn !== turn) return;
     if (text) return submitAnswer(text);
@@ -199,4 +248,7 @@ function showResults(sampleNote = "") {
   showScreen("results");
 }
 
-find("restart-button").addEventListener("click", () => showScreen("setup"));
+find("restart-button").addEventListener("click", () => {
+  showMode(); // back from the exam's colours to the chosen examiner
+  showScreen("setup");
+});

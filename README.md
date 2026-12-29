@@ -37,6 +37,21 @@ results.js + report.js (heatmap, report)
   - **Not defended:** everything else.
 - If grading fails, the answer is kept with a "Retry grading" button. It is never marked wrong.
 
+## Exam modes
+
+| Mode | Questions | Verdict rule |
+|---|---|---|
+| Viva | Why it is there and what breaks without it | More than half the points |
+| Warm-up | Easy, one idea each, 8 seconds of silence allowed | More than half the points |
+| Roaster | As Viva, but it teases the code | More than half the points |
+| High-level defence | Design, scale and failure | Every point, or a full unexpected reason |
+| Built with AI | Decisions and trade-offs only | More than half the points; sound reasons we did not expect also count |
+
+- `lib/modes.js` holds the instructions, `public/modes.js` the names and text, and `public/style.css` the colours.
+- In Built with AI, code drops any question that says a joined name from the file, such as `activeCount` or "active count". Technical words that are not names can still get through.
+- The sample's questions are already written, so it runs only in Viva and Roaster.
+- The mode is shown on the results page and in the report.
+
 ## Known limits
 
 **Cheating and security**
@@ -60,7 +75,8 @@ results.js + report.js (heatmap, report)
 - Works best in desktop Chrome. Other browsers may only offer typed answers.
 - Chrome may send your voice to Google to turn it into text.
 - Code terms are often misheard: "useState" became "you stay" in testing.
-- An answer ends after 4 seconds of silence. Change `SILENCE_MS` in `public/speech.js`.
+- The moving bars react to words Chrome recognises. They are not a microphone level meter.
+- An answer ends after 4 seconds of silence (8 in Warm-up, set in `public/modes.js`). Change `SILENCE_MS` in `public/speech.js`.
 
 **Repos and limits**
 - Up to 4 source files under 40 KB each, and about the first 20,000 characters in total, split evenly.

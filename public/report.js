@@ -1,4 +1,6 @@
 // Turns exam results into words and Markdown. No page access, so it is easy to test.
+import { MODES } from "./modes.js";
+
 const LABELS = {
   defended: "Defended",
   partial: "Partly defended",
@@ -42,7 +44,7 @@ function codeBlock(code) {
 const list = (items) => (items.length ? items.map((item) => `- ${quote(item).slice(2)}`).join("\n") : "- None");
 
 export function buildReport(exam, answers, sampleNote) {
-  const parts = [`# Defend Your Code: ${exam.repo}`];
+  const parts = [`# Defend Your Code: ${exam.repo}`, `Examiner: ${MODES[exam.mode].name}`];
   if (sampleNote) parts.push(`**${sampleNote}**`);
   parts.push(`**${scoreText(answers)}.** This covers only the questions asked, not the whole repo.`);
 

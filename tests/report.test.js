@@ -19,6 +19,7 @@ test("skipped questions are counted and named", () => {
 test("the report shows both verdicts and contains untrusted text", () => {
   const exam = {
     repo: "a/b",
+    mode: "highlevel",
     questions: [{ id: 1, file: "x.js", startLine: 1, endLine: 2, snippet: "```\n# not a heading", question: "Why?", explanation: "It runs." }],
   };
   const answer = { ...DEFENDED, transcript: "# Fake heading\n<b>hi</b>",
@@ -28,5 +29,6 @@ test("the report shows both verdicts and contains untrusted text", () => {
   assert.match(report, /````\n```\n# not a heading\n````/);
   assert.match(report, /> \\# Fake heading\n> \\<b\\>hi/);
   assert.match(report, /Correct point we didn't expect\*\*\n\n> It saves twice\n\n```\nsave\(\);/);
+  assert.match(report, /Examiner: High-level defence/);
   assert.match(report, /only the questions asked/);
 });

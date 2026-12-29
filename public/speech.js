@@ -2,7 +2,7 @@
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 const LANGUAGE = "en-IN";
-const SILENCE_MS = 4000; // silence after speech that ends the answer
+export const SILENCE_MS = 4000; // silence after speech that ends the answer (Warm-up allows more)
 const NO_SPEECH_MS = 30000; // how long to wait for the first word
 const MAX_ANSWER_CHARS = 4500; // the server accepts up to 5000
 
@@ -61,7 +61,7 @@ const ERROR_MESSAGES = {
 //   result   - promise of the full transcript ("" if nothing was heard)
 //   finish() - end the answer now
 //   cancel() - stop and throw the answer away
-export function listen(onTranscript) {
+export function listen(onTranscript, silenceMs = SILENCE_MS) {
   const recognition = new Recognition();
   recognition.lang = LANGUAGE;
   recognition.continuous = true;
@@ -112,7 +112,7 @@ export function listen(onTranscript) {
 
     clearTimeout(noSpeechTimer);
     clearTimeout(silenceTimer);
-    silenceTimer = setTimeout(finish, SILENCE_MS);
+    silenceTimer = setTimeout(finish, silenceMs);
     if (fullText().length > MAX_ANSWER_CHARS) finish();
   };
 

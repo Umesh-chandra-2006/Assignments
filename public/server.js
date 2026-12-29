@@ -17,8 +17,8 @@ async function postJson(url, body) {
   return data;
 }
 
-export function requestQuestions(repoUrl) {
-  return postJson("/api/questions", { repoUrl });
+export function requestQuestions(repoUrl, mode) {
+  return postJson("/api/questions", { repoUrl, mode });
 }
 
 // Sends only the snippet and nearby lines, never the whole file.
@@ -28,6 +28,7 @@ export function requestGrade(exam, question, answer, appeal = "") {
   const context = lines.slice(from, question.endLine + CONTEXT_LINES).join("\n");
 
   return postJson("/api/grade", {
+    mode: exam.mode,
     snippet: question.snippet,
     context,
     question: question.question,

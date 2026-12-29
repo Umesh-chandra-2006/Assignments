@@ -21,6 +21,7 @@ No entry is marked **real microphone** yet, because nobody has tested with one. 
 | 13 | typed | In the first version of fix 12, the real model never reported an unexpected reason (0 of 6 runs), although every fake-LLM test passed. | The field was optional, so the model left it empty. | The model must now always judge the main reason and label it. | |
 | 14 | typed | The backup model graded with almost no thinking. | The thinking setting was only sent to Groq, and Gemini Flash-Lite defaults to "minimal". | The setting is now sent to both. | |
 | 15 | typed | Groq shortened a code quote to `{ ... }`. The verdict was not affected, but the same thing on a correct unexpected reason would lose the credit. | It was asked for a "piece" of code, so it summarised a long one. | It must now copy one line and never use "...". Then 3 of 3 `p-limit` quotes on Groq were exact. | The model could still misquote. Code would then ignore the reason. |
+| 16 | real questions, Gemini | Built with AI asked code-level questions such as "Why is queueMicrotask used?", although told not to. | The model starts from lines of code, and "do not" was too weak. | Code drops questions that say a joined name from the file, and the prompt gives five decision topics. The next run had none on each model (4 questions on Groq, 5 on Gemini, same repo). | Technical wording without a code name can still get through. |
 
 ## Problems in the test tools, not the app
 

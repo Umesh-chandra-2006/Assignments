@@ -1,6 +1,7 @@
 // The results screen: heatmap, details panel, appeals and the report download.
 import { requestGrade } from "./server.js";
 import { element } from "./ui.js";
+import { MODES } from "./modes.js";
 import { buildReport, describeAnswer, scoreText, verdictLabel } from "./report.js";
 
 const find = (id) => document.getElementById(id);
@@ -12,7 +13,7 @@ let selected; // index of the question shown in the details panel
 
 export function renderResults(data) {
   ({ exam, answers, sampleNote } = data);
-  find("results-title").textContent = `Results for ${exam.repo}`;
+  find("results-title").textContent = `${MODES[exam.mode].name}: ${exam.repo}`;
   find("results-note").textContent = sampleNote;
   find("results-note").hidden = !sampleNote;
   selected = 0;

@@ -25,6 +25,7 @@
 - `lib/github.js`: checks the URL, reads the file tree, filters it and downloads the 4 best-scoring files. It also turns GitHub's errors into clear messages.
 - `lib/snippets.js`: finds a snippet in a file, ignoring spacing. It returns nothing if the snippet is missing or appears twice.
 - `lib/llm.js`: the only file that knows about Gemini and Groq. It handles retries and the backup model.
+- `lib/modes.js`: how each examiner asks and speaks. `strict` is the only setting that changes the verdict rule. `public/modes.js` has the names and text shown on the page.
 - `lib/rate-limit.js`: counts recent requests per visitor in memory. Its comment explains why this is only a basic guard.
 - `lib/errors.js`: `AppError` messages are safe to show. Any other error is logged and hidden behind a general message.
 - `dev-server.js`: stands in for Vercel on your computer. It is not used in production.
@@ -54,7 +55,7 @@
 
 ## Three small changes to practise
 
-1. **Change the silence limit.** In `public/speech.js`, set `SILENCE_MS` to `6000`. Update the "4 seconds" text in `public/index.html`. Check by pausing mid-answer.
+1. **Change the silence limit.** In `public/speech.js`, set `SILENCE_MS` to `6000`. The number on the page updates by itself. Warm-up has its own `silenceMs` in `public/modes.js`. Check by pausing mid-answer.
 2. **Make grading stricter.** In `decideVerdict()` in `api/grade.js`, change `coveredCount > totalCount / 2` to `coveredCount === totalCount`.
    Run `npm test`. Two tests should fail, because they expect 2 of 3 points to be enough. Explain why, then update them.
 3. **Show the difficulty.** In `showQuestion()` in `public/app.js`, add `question.difficulty` to the `progress` text:

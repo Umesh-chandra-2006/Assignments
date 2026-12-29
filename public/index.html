@@ -7,46 +7,60 @@
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
 </head>
-<body>
+<body data-screen="setup" data-mode="viva">
   <main>
-    <h1>Defend Your Code</h1>
-
     <section id="setup-screen">
-      <p>Paste a public GitHub repo and answer spoken questions about specific lines in it.</p>
+      <header>
+        <h1>Defend Your Code</h1>
+        <p>Paste your repo. Get questioned out loud about it.</p>
+      </header>
+      <div id="hero" aria-live="polite">
+        <p id="hero-question"></p>
+        <p id="hero-tagline"></p>
+      </div>
+      <fieldset id="modes">
+        <legend>Pick your examiner</legend>
+      </fieldset>
       <form id="repo-form">
-        <label for="repo-url">GitHub repo URL</label>
-        <div class="row">
+        <label for="repo-url">Public GitHub repo</label>
+        <div id="repo-row">
           <input id="repo-url" type="url" required maxlength="200" placeholder="https://github.com/owner/repo">
-          <button id="load-button">Get questions</button>
+          <button id="load-button">Question me</button>
         </div>
+        <p id="setup-status" role="status"></p>
       </form>
       <div class="row">
-        <button id="sample-exam-button" class="secondary">Try a sample</button>
-        <button id="sample-result-button" class="secondary">View a sample result</button>
+        <button id="sample-exam-button" class="link">Try a sample repo</button>
+        <button id="sample-result-button" class="link">See a sample result</button>
       </div>
-      <p id="setup-status" role="status"></p>
     </section>
 
     <section id="ready-screen" hidden>
+      <p id="ready-mode"></p>
       <h2 id="ready-title"></h2>
-      <p>Each question is read aloud, then the microphone turns on. Stop talking for about
-        4 seconds and your answer is submitted.</p>
-      <p class="muted">Chrome may send your voice to Google to turn it into text.</p>
+      <ol>
+        <li>The examiner reads a question aloud.</li>
+        <li>When you see <strong>Listening</strong>, answer in your own words.</li>
+        <li>Stop talking for <span id="ready-silence"></span> seconds and your answer is sent.</li>
+      </ol>
       <button id="start-button">Start exam</button>
+      <p class="small">Chrome may send your voice to Google to turn it into text.</p>
     </section>
 
     <section id="exam-screen" hidden>
-      <div id="code-panel">
-        <p id="code-title" class="muted"></p>
-        <div id="code" tabindex="0" role="region" aria-label="Code being discussed"></div>
-      </div>
       <div id="question-panel">
-        <p id="progress" class="muted"></p>
+        <p id="progress"></p>
         <h2 id="question-text"></h2>
-        <p id="state" role="status"></p>
+        <div id="voice">
+          <p id="state" role="status"></p>
+          <div id="wave" aria-hidden="true"></div>
+          <div id="countdown" aria-hidden="true"></div>
+        </div>
         <p id="message"></p>
-        <p class="label">Your answer</p>
-        <p id="transcript"></p>
+        <div id="answer">
+          <p class="label">Your answer</p>
+          <p id="transcript"></p>
+        </div>
         <form id="typed-form" hidden>
           <label for="typed-answer">Type your answer</label>
           <textarea id="typed-answer" rows="4" maxlength="5000" required></textarea>
@@ -59,27 +73,35 @@
           <button id="skip-button" class="secondary">Skip</button>
         </div>
       </div>
+      <div id="code-panel">
+        <p id="code-title"></p>
+        <div id="code" tabindex="0" role="region" aria-label="Code being discussed"></div>
+      </div>
     </section>
 
     <section id="results-screen" hidden>
-      <h2 id="results-title"></h2>
-      <p id="results-note" class="notice" hidden></p>
-      <p id="score"></p>
-      <p class="muted">This covers only the questions asked, not the whole repo.</p>
+      <div id="summary">
+        <div>
+          <p id="results-note" hidden></p>
+          <h2 id="results-title"></h2>
+          <p id="score"></p>
+          <p class="small">This covers only the questions asked, not the whole repo.</p>
+        </div>
+        <div class="row">
+          <button id="download-button">Download report</button>
+          <button id="restart-button" class="secondary">Start over</button>
+        </div>
+      </div>
       <ul id="legend">
         <li class="defended">Defended</li>
         <li class="partial">Partly defended</li>
         <li class="not_defended">Not defended</li>
         <li class="ungraded">Skipped or not graded</li>
-        <li>Not examined</li>
+        <li class="unexamined">Not examined</li>
       </ul>
       <div id="results">
         <div id="heatmap"></div>
         <div id="details" aria-live="polite"></div>
-      </div>
-      <div class="row">
-        <button id="download-button">Download report</button>
-        <button id="restart-button" class="secondary">Start over</button>
       </div>
     </section>
   </main>

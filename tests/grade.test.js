@@ -55,6 +55,21 @@ test("a valid alternative raises the verdict, unless there is a major error", ()
   assert.equal(decideVerdict(0, 3, true, full), "not_defended");
 });
 
+test("strict exams need every point, or a full unexpected answer", () => {
+  assert.equal(decideVerdict(2, 3, false, null, true), "partial");
+  assert.equal(decideVerdict(3, 3, false, null, true), "defended");
+  assert.equal(decideVerdict(0, 3, false, { fullyAnswers: true }, true), "defended");
+});
+
+test("the same evidence gets the same verdict in every mode that is not strict", async (t) => {
+  for (const mode of ["viva", "warmup", "roaster", "aibuilt"]) {
+    const { data } = await grade(t, { ...ANSWER, mode }, PARTIAL);
+    assert.equal(data.verdict, "partial", mode);
+    t.mock.restoreAll();
+  }
+  assert.equal((await grade(t, { ...ANSWER, mode: "constructor" }, PARTIAL)).statusCode, 400);
+});
+
 test("code quotes may differ only in spacing", () => {
   assert.equal(codeQuoteIsReal("clearTimeout( timer )", "x;\n  clearTimeout(timer);"), true);
   assert.equal(codeQuoteIsReal("clearInterval(timer)", "clearTimeout(timer);"), false);
