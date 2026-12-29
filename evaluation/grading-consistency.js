@@ -1,5 +1,6 @@
 // Grades a good, a vague and a wrong answer 5 times each with the real model.
-// Run: node --env-file=.env evaluation/grading-consistency.js   (about 5 minutes)
+// Run: node --env-file=.env evaluation/grading-consistency.js [answer name] [results file]
+// All three answers take about 5 minutes. One answer takes about 90 seconds.
 import { readFile, writeFile } from "node:fs/promises";
 import { calls, callApi } from "./record-llm.js";
 import grade from "../api/grade.js";
@@ -19,9 +20,13 @@ function contextFor(question) {
   return lines.slice(Math.max(0, question.startLine - 21), question.endLine + 20).join("\n");
 }
 
+const only = process.argv[2] || "";
+const resultsFile = process.argv[3] || "evaluation/grading-consistency-results.json";
+const chosen = ANSWERS.filter((answer) => !only || answer.name === only);
+
 const runs = [];
 for (let run = 1; run <= 5; run++) {
-  for (const { name, question, transcript } of ANSWERS) {
+  for (const { name, question, transcript } of chosen) {
     if (runs.length > 0) await new Promise((done) => setTimeout(done, SECONDS_BETWEEN_CALLS * 1000));
     const firstCall = calls.length;
     const { status, data } = await callApi(grade, { ...question, context: contextFor(question), transcript });
@@ -29,9 +34,9 @@ for (let run = 1; run <= 5; run++) {
     console.log(name, run, status, data.verdict, data.pointsCovered?.length, `majorError=${data.majorError}`, calls.at(-1)?.provider, calls.at(-1)?.groqRequestsLeftToday);
   }
 }
-await writeFile("evaluation/grading-consistency-results.json", JSON.stringify({
+await writeFile(resultsFile, JSON.stringify({
   note: "Real model replies to typed answers written by AI. Not real students.",
   date: new Date().toISOString(),
-  answers: ANSWERS.map(({ name, question, transcript }) => ({ name, question: question.question, expectedPoints: question.expectedPoints, transcript })),
+  answers: chosen.map(({ name, question, transcript }) => ({ name, question: question.question, expectedPoints: question.expectedPoints, transcript })),
   runs,
 }, null, 2) + "\n");

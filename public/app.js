@@ -1,6 +1,7 @@
 import { requestQuestions, requestGrade, loadSavedFile } from "./server.js";
 import { canListen, microphoneAllowed, speak, stopSpeaking, listen } from "./speech.js";
-import { renderCode, renderResult } from "./ui.js";
+import { renderCode } from "./ui.js";
+import { renderResults } from "./results.js";
 
 const find = (id) => document.getElementById(id);
 
@@ -194,29 +195,8 @@ find("typed-form").addEventListener("submit", (event) => {
 
 // ---- Results ----
 function showResults(sampleNote = "") {
-  find("results-title").textContent = `Results for ${exam.repo}`;
-  find("results-note").textContent = sampleNote;
-  find("results-note").hidden = !sampleNote;
-  find("results").replaceChildren(
-    ...exam.questions.map((question, i) =>
-      renderResult(question, answers[i], (button) => retryFromResults(i, button))
-    )
-  );
+  renderResults({ exam, answers, sampleNote });
   showScreen("results");
-}
-
-// The exam is over, so a follow-up suggested here is not asked.
-async function retryFromResults(index, button) {
-  button.disabled = true;
-  button.textContent = "Grading";
-  try {
-    answers[index].result = await requestGrade(exam, exam.questions[index], answers[index]);
-    answers[index].needsGrading = false;
-    showResults();
-  } catch {
-    button.disabled = false;
-    button.textContent = "Still failing. Retry grading";
-  }
 }
 
 find("restart-button").addEventListener("click", () => showScreen("setup"));

@@ -1,5 +1,6 @@
 {
-  "note": "This is a sample result, not a real student's exam. The answers were written for this demo; the verdicts came from the app's real grader.",
+  "note": "Sample: answers written by AI, graded by the real grader.",
+  "gradedBy": "gemini-3.5-flash-lite",
   "answers": [
     {
       "transcript": "if it is true it logs straight away when the request comes in, before the response is done. if false it waits for the response to finish so it can log the status and the time taken",
@@ -13,7 +14,8 @@
         "pointsMissed": [
           "The code uses onHeaders and onFinished to defer logging in the false case."
         ],
-        "reason": "you correctly explained that setting immediate to true logs the request right away, while false delays logging until the response finishes",
+        "majorError": false,
+        "reason": "You correctly explained the immediate and delayed logging behaviors, but you missed mentioning how onHeaders and onFinished are used.",
         "followUp": ""
       }
     },
@@ -28,11 +30,12 @@
           "No runtime error occurs; the format simply does not substitute the value."
         ],
         "pointsMissed": [],
-        "reason": "you correctly explained that the token placeholder stays unchanged in the output and that no error is thrown",
+        "majorError": false,
+        "reason": "You correctly explained that unmatched tokens remain as plain text in the log line without causing a crash.",
         "followUp": ""
       },
       "followUp": {
-        "question": "What exactly appears in the output when the regex doesn’t match a token?",
+        "question": "What happens to the unmatched token string in the output?",
         "transcript": "the colon name would just stay as plain text in the log line, it would not crash"
       }
     },
@@ -47,24 +50,30 @@
           "Returning undefined signals that the token has no value, causing the format to insert a dash.",
           "It avoids logging a misleading empty string for unauthenticated requests."
         ],
+        "majorError": false,
         "reason": "You said you did not know.",
         "followUp": ""
       }
     },
     {
-      "transcript": "so if headers sent is always false then get status thinks nothing was sent, so the status comes out undefined and you just get a dash in the log, and the dev format loses the colours",
+      "transcript": "the status would come out undefined so you just get a dash in the log",
       "needsGrading": false,
       "result": {
-        "verdict": "defended",
+        "verdict": "partial",
         "pointsCovered": [
-          "Status‑related tokens would be undefined, causing '-' in logs.",
-          "The dev format would never show colored status codes."
+          "Status‑related tokens would be undefined, causing '-' in logs."
         ],
         "pointsMissed": [
+          "The dev format would never show colored status codes.",
           "Any logic that depends on knowing whether headers were sent would be inaccurate."
         ],
-        "reason": "you explained that logs would show a dash and the dev format would lose its colors",
+        "majorError": false,
+        "reason": "You correctly explained that log entries would show a dash because the status becomes undefined, but you did not mention the other effects on colored status codes or dependent logic.",
         "followUp": ""
+      },
+      "followUp": {
+        "question": "How would this affect things like colored status codes or other logic depending on header state?",
+        "transcript": "I am not sure about the rest"
       }
     }
   ]

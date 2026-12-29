@@ -10,7 +10,10 @@ const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascrip
 
 async function readBody(req) {
   let body = "";
-  for await (const chunk of req) body += chunk;
+  for await (const chunk of req) {
+    body += chunk;
+    if (body.length > 100000) throw new Error("Body too large"); // Vercel has its own limit
+  }
   return body ? JSON.parse(body) : {};
 }
 
@@ -24,7 +27,7 @@ async function serveApi(name, req, res) {
   try {
     req.body = await readBody(req);
   } catch {
-    return res.status(400).json({ error: "The request body is not valid JSON." });
+    return res.status(400).json({ error: "The request body is too large or not valid JSON." });
   }
   const { default: handler } = await import(`./api/${name}.js`);
   await handler(req, res);

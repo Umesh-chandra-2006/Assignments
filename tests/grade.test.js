@@ -25,8 +25,8 @@ async function grade(t, body, llmResult, status = 200) {
   return { ...res, llmCalls: fakeFetch.mock.callCount() };
 }
 
-const covered = (quote) => ({ covered: true, quote });
-const MISSED = { covered: false, quote: "" };
+const covered = (quote) => ({ covered: true, quote, claim: "It keeps going" });
+const MISSED = { covered: false, quote: "", claim: "" };
 const PARTIAL = {
   points: [covered("The timer, keeps going"), MISSED],
   majorError: false,
@@ -61,6 +61,11 @@ test("splits expected points into covered and missed", async (t) => {
 test("an invented quote does not count", async (t) => {
   const { data } = await grade(t, ANSWER, { ...PARTIAL, points: [covered("it leaks memory"), MISSED] });
   assert.equal(data.verdict, "not_defended");
+});
+
+test("naming a topic without a claim does not count", async (t) => {
+  const reply = { ...PARTIAL, points: [{ ...covered("the timer"), claim: "" }, MISSED] };
+  assert.equal((await grade(t, ANSWER, reply)).data.verdict, "not_defended");
 });
 
 test("a quote from the follow-up answer counts", async (t) => {
@@ -108,4 +113,19 @@ test("an LLM failure is an error, never a verdict", async (t) => {
 
 test("identifiers skip comment lines and repeats", () => {
   assert.deepEqual(findIdentifiers(ANSWER.context), ["const", "timer", "useTimer", "clearTimeout"]);
+});
+
+test("an appeal is regraded without a follow-up, and cannot add new quotes", async (t) => {
+  const reply = { ...PARTIAL, points: [covered("the timer"), covered("memory leaks")] };
+  const { data } = await grade(t, { ...ANSWER, appeal: "I also meant memory leaks" }, reply);
+  assert.equal(data.verdict, "partial");
+  assert.equal(data.followUp, "");
+});
+
+test("oversized or missing input is refused before the LLM is called", async (t) => {
+  const long = await grade(t, { ...ANSWER, transcript: "a".repeat(5001) }, PARTIAL);
+  assert.equal(long.statusCode, 413);
+  assert.equal(long.llmCalls, 0);
+  t.mock.restoreAll();
+  assert.equal((await grade(t, { ...ANSWER, transcript: " " }, PARTIAL)).statusCode, 400);
 });

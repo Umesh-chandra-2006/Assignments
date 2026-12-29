@@ -1,0 +1,138 @@
+{
+  "note": "Audio files played into installed Chrome's real speech recognition (en-IN). Synthetic speech, not a live microphone.",
+  "date": "2026-12-29T11:40:57.355Z",
+  "results": [
+    {
+      "name": "q1-good",
+      "expected": "If it is true, it logs straight away when the request comes in. If it is false, it waits until the response is finished, so it can log the status and the time taken.",
+      "heard": "if it is true it log straight away when the request comes in if it is false it was until the respons is finished so can lock the status on the time taken",
+      "error": null,
+      "wordErrorRate": 0.18,
+      "termsMissed": [],
+      "cutOffEarly": false,
+      "chromeRestarts": 0
+    },
+    {
+      "name": "q1-good-noise",
+      "expected": "If it is true, it logs straight away when the request comes in. If it is false, it waits until the response is finished, so it can log the status and the time taken.",
+      "heard": "if it is true it log straight away when a request contain if it is false it was until the responsious finish so can lock the status and the time taken",
+      "error": null,
+      "wordErrorRate": 0.29,
+      "termsMissed": [],
+      "cutOffEarly": false,
+      "chromeRestarts": 0
+    },
+    {
+      "name": "q1-good-pause",
+      "expected": "If it is true, it logs straight away when the request comes in. If it is false, it waits until the response is finished, so it can log the status and the time taken.",
+      "heard": "if it is true it Lux straight away when a request comes in if it is false it waits until the respons is finished so can lock the status on the time taken",
+      "error": null,
+      "wordErrorRate": 0.18,
+      "termsMissed": [],
+      "cutOffEarly": false,
+      "chromeRestarts": 0
+    },
+    {
+      "name": "q2-followup-good",
+      "expected": "The token name would just stay as plain text in the log line. It would not crash.",
+      "heard": "the token name would just say as playing text in the logline you would not crash",
+      "error": null,
+      "wordErrorRate": 0.29,
+      "termsMissed": [],
+      "cutOffEarly": false,
+      "chromeRestarts": 0
+    },
+    {
+      "name": "q2-vague",
+      "expected": "I think it would mess up the format somehow.",
+      "heard": "I think it would miss up the format somehow",
+      "error": null,
+      "wordErrorRate": 0.11,
+      "termsMissed": [],
+      "cutOffEarly": false,
+      "chromeRestarts": 0
+    },
+    {
+      "name": "q3-dont-know",
+      "expected": "I don't know.",
+      "heard": "I don't know",
+      "error": null,
+      "wordErrorRate": 0,
+      "termsMissed": [],
+      "cutOffEarly": false,
+      "chromeRestarts": 0
+    },
+    {
+      "name": "q3-good-terms",
+      "expected": "auth(req) reads the authorization header from req.headers. If the header is missing it gives back nothing, so the token is undefined and morgan prints a dash.",
+      "heard": "auto Wreck read the authorisation header from wreck.theidal if the header is missing it gives back nothing so the token is under fine and Morgan printed",
+      "error": null,
+      "wordErrorRate": 0.38,
+      "termsMissed": [
+        "auth(req)",
+        "req.headers",
+        "undefined"
+      ],
+      "cutOffEarly": false,
+      "chromeRestarts": 0
+    },
+    {
+      "name": "q4-good",
+      "expected": "Then getStatus thinks nothing was sent. So the status is undefined, the log shows a dash, and the dev format loses its colours.",
+      "heard": "then get status things nothing was sent so the status is undefined the log show the dash and the Dev former loses its colour",
+      "error": null,
+      "wordErrorRate": 0.3,
+      "termsMissed": [],
+      "cutOffEarly": false,
+      "chromeRestarts": 0
+    },
+    {
+      "name": "q4-wrong",
+      "expected": "headersSent makes the server send the headers two times, so the browser becomes slow.",
+      "heard": "head and send makes the server send the headers 2 times so the browser becomes slow",
+      "error": null,
+      "wordErrorRate": 0.29,
+      "termsMissed": [
+        "headersSent"
+      ],
+      "cutOffEarly": false,
+      "chromeRestarts": 0
+    },
+    {
+      "name": "term-async-await",
+      "expected": "Without async/await, the code carries on before the data has arrived.",
+      "heard": "without the sink weight the code carries on before the data has a ride",
+      "error": null,
+      "wordErrorRate": 0.45,
+      "termsMissed": [
+        "async/await"
+      ],
+      "cutOffEarly": false,
+      "chromeRestarts": 0
+    },
+    {
+      "name": "term-req-headers",
+      "expected": "It takes the token from req.headers.authorization.",
+      "heard": "Dhadkan from reddothes.authorization",
+      "error": null,
+      "wordErrorRate": 0.83,
+      "termsMissed": [
+        "req.headers"
+      ],
+      "cutOffEarly": false,
+      "chromeRestarts": 0
+    },
+    {
+      "name": "term-usestate",
+      "expected": "If we remove useState, the component will not render again when the value changes.",
+      "heard": "if we remove you stay the compounder will not when the again when the value changes",
+      "error": null,
+      "wordErrorRate": 0.36,
+      "termsMissed": [
+        "useState"
+      ],
+      "cutOffEarly": false,
+      "chromeRestarts": 0
+    }
+  ]
+}

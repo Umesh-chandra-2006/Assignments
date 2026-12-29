@@ -22,7 +22,7 @@ export function requestQuestions(repoUrl) {
 }
 
 // Sends only the snippet and nearby lines, never the whole file.
-export function requestGrade(exam, question, answer) {
+export function requestGrade(exam, question, answer, appeal = "") {
   const lines = exam.files.find((file) => file.path === question.file).content.split("\n");
   const from = Math.max(0, question.startLine - 1 - CONTEXT_LINES);
   const context = lines.slice(from, question.endLine + CONTEXT_LINES).join("\n");
@@ -33,7 +33,9 @@ export function requestGrade(exam, question, answer) {
     question: question.question,
     expectedPoints: question.expectedPoints,
     transcript: answer.transcript,
-    followUp: answer.followUp,
+    // A skipped follow-up has no transcript, so it is left out.
+    followUp: answer.followUp?.transcript ? answer.followUp : undefined,
+    appeal,
   });
 }
 

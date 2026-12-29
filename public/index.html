@@ -64,8 +64,23 @@
     <section id="results-screen" hidden>
       <h2 id="results-title"></h2>
       <p id="results-note" class="notice" hidden></p>
-      <div id="results"></div>
-      <button id="restart-button" class="secondary">Start over</button>
+      <p id="score"></p>
+      <p class="muted">This covers only the questions asked, not the whole repo.</p>
+      <ul id="legend">
+        <li class="defended">Defended</li>
+        <li class="partial">Partly defended</li>
+        <li class="not_defended">Not defended</li>
+        <li class="ungraded">Skipped or not graded</li>
+        <li>Not examined</li>
+      </ul>
+      <div id="results">
+        <div id="heatmap"></div>
+        <div id="details" aria-live="polite"></div>
+      </div>
+      <div class="row">
+        <button id="download-button">Download report</button>
+        <button id="restart-button" class="secondary">Start over</button>
+      </div>
     </section>
   </main>
 </body>

@@ -2,6 +2,7 @@ import { AppError, sendError } from "../lib/errors.js";
 import { loadRepoFiles } from "../lib/github.js";
 import { findSnippet } from "../lib/snippets.js";
 import { askLLM } from "../lib/llm.js";
+import { checkRateLimit } from "../lib/rate-limit.js";
 
 const QUESTION_COUNT = 5;
 const MIN_QUESTIONS = 3;
@@ -114,6 +115,7 @@ async function generateQuestions(files) {
 export default async function handler(req, res) {
   try {
     if (req.method !== "POST") throw new AppError(405, "Use POST.");
+    checkRateLimit(req, "questions", 10); // per 10 minutes
     const { name, files } = await loadRepoFiles(req.body?.repoUrl);
     const questions = await generateQuestions(files);
     res.status(200).json({ repo: name, files, questions });

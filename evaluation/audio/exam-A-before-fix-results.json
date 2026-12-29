@@ -1,0 +1,333 @@
+{
+  "note": "Full exam from synthetic speech files through installed Chrome's real speech recognition, graded by the real model. Not a live microphone, not a real student.",
+  "date": "2026-12-29T11:35:11.223Z",
+  "plan": [
+    [
+      "q1-good-pause",
+      "q3-dont-know"
+    ],
+    [
+      "q2-vague",
+      "q2-followup-good"
+    ],
+    [
+      "q3-dont-know",
+      "q3-dont-know"
+    ],
+    [
+      "q4-wrong",
+      "q3-dont-know"
+    ]
+  ],
+  "verdicts": [
+    "Partly defended",
+    "Defended",
+    "Not defended",
+    "Not defended"
+  ],
+  "grades": [
+    {
+      "question": "What happens when the immediate option is set to true versus false?",
+      "transcript": "if it is true it log straight away when a request comes in if it is false it waits until the responses finished so can lock the status on the time taken",
+      "status": 200,
+      "result": {
+        "verdict": "partial",
+        "pointsCovered": [
+          "When true, the request is logged as soon as it arrives."
+        ],
+        "pointsMissed": [
+          "When false, logging waits until response headers are set and the response finishes.",
+          "The code uses onHeaders and onFinished to defer logging in the false case."
+        ],
+        "majorError": false,
+        "reason": "You explained the true case correctly but did not mention that the false case uses onHeaders and onFinished to defer logging.",
+        "followUp": "Can you describe how onHeaders and onFinished are used when immediate is false?"
+      }
+    },
+    {
+      "question": "What happens when the immediate option is set to true versus false?",
+      "transcript": "if it is true it log straight away when a request comes in if it is false it waits until the responses finished so can lock the status on the time taken",
+      "followUp": {
+        "question": "Can you describe how onHeaders and onFinished are used when immediate is false?",
+        "transcript": "I don't know"
+      },
+      "status": 200,
+      "result": {
+        "verdict": "partial",
+        "pointsCovered": [
+          "When true, the request is logged as soon as it arrives."
+        ],
+        "pointsMissed": [
+          "When false, logging waits until response headers are set and the response finishes.",
+          "The code uses onHeaders and onFinished to defer logging in the false case."
+        ],
+        "majorError": false,
+        "reason": "You explained the true case correctly but did not mention that the false case also logs after headers are set and you did not describe the use of onHeaders and onFinished.",
+        "followUp": ""
+      }
+    },
+    {
+      "question": "What would happen if the regular expression used in compile failed to match a token syntax?",
+      "transcript": "I think it would miss up the format someh",
+      "status": 200,
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "The token would remain unchanged in the generated string.",
+          "The resulting log line would contain the raw token placeholder (e.g., :token).",
+          "No runtime error occurs; the format simply does not substitute the value."
+        ],
+        "majorError": false,
+        "reason": "You gave a vague answer that does not explain what happens to the token or the output.",
+        "followUp": "What would the output contain for a token that the regex does not match?"
+      }
+    },
+    {
+      "question": "What would happen if the regular expression used in compile failed to match a token syntax?",
+      "transcript": "I think it would miss up the format someh",
+      "followUp": {
+        "question": "What would the output contain for a token that the regex does not match?",
+        "transcript": "Thokar name would just say explain text in the logline even not crash"
+      },
+      "status": 200,
+      "result": {
+        "verdict": "defended",
+        "pointsCovered": [
+          "The token would remain unchanged in the generated string.",
+          "The resulting log line would contain the raw token placeholder (e.g., :token).",
+          "No runtime error occurs; the format simply does not substitute the value."
+        ],
+        "pointsMissed": [],
+        "majorError": false,
+        "reason": "You explained that an unmatched token stays as its placeholder in the log line and does not cause a runtime error.",
+        "followUp": ""
+      }
+    },
+    {
+      "question": "Why does the remote‑user token return undefined when auth(req) returns falsy?",
+      "transcript": "I don't know",
+      "status": 200,
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "auth(req) returns null/undefined when no Authorization header is present.",
+          "Returning undefined signals that the token has no value, causing the format to insert a dash.",
+          "It avoids logging a misleading empty string for unauthenticated requests."
+        ],
+        "majorError": false,
+        "reason": "You said you did not know.",
+        "followUp": ""
+      }
+    },
+    {
+      "question": "What breaks if headersSent always returned false even after the response is sent?",
+      "transcript": "send makes the server send the headers 2 times so the brouser becomes slow",
+      "status": 200,
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "Status‑related tokens would be undefined, causing '-' in logs.",
+          "The dev format would never show colored status codes.",
+          "Any logic that depends on knowing whether headers were sent would be inaccurate."
+        ],
+        "majorError": false,
+        "reason": "You did not explain how always returning false would affect status‑related tokens, colored output, or any logic that relies on header‑sent checks.",
+        "followUp": "What would happen to status tokens and colored output if headersSent always returned false?"
+      }
+    },
+    {
+      "question": "What breaks if headersSent always returned false even after the response is sent?",
+      "transcript": "send makes the server send the headers 2 times so the brouser becomes slow",
+      "followUp": {
+        "question": "What would happen to status tokens and colored output if headersSent always returned false?",
+        "transcript": "I don't know"
+      },
+      "status": 200,
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "Status‑related tokens would be undefined, causing '-' in logs.",
+          "The dev format would never show colored status codes.",
+          "Any logic that depends on knowing whether headers were sent would be inaccurate."
+        ],
+        "majorError": true,
+        "reason": "You said the server would send headers twice and slow the browser, which is not what would break when headersSent always returns false.",
+        "followUp": ""
+      }
+    }
+  ],
+  "audioLog": [
+    {
+      "ms": 9427,
+      "event": "listening",
+      "detail": ""
+    },
+    {
+      "ms": 10330,
+      "event": "clip started",
+      "detail": "q1-good-pause"
+    },
+    {
+      "ms": 23228,
+      "event": "clip ended",
+      "detail": "q1-good-pause"
+    },
+    {
+      "ms": 27566,
+      "event": "recognition ended",
+      "detail": ""
+    },
+    {
+      "ms": 29346,
+      "event": "graded"
+    },
+    {
+      "ms": 35313,
+      "event": "listening",
+      "detail": ""
+    },
+    {
+      "ms": 36132,
+      "event": "clip started",
+      "detail": "q3-dont-know"
+    },
+    {
+      "ms": 37083,
+      "event": "clip ended",
+      "detail": "q3-dont-know"
+    },
+    {
+      "ms": 41181,
+      "event": "recognition ended",
+      "detail": ""
+    },
+    {
+      "ms": 41962,
+      "event": "graded"
+    },
+    {
+      "ms": 47806,
+      "event": "listening",
+      "detail": ""
+    },
+    {
+      "ms": 48641,
+      "event": "clip started",
+      "detail": "q2-vague"
+    },
+    {
+      "ms": 51259,
+      "event": "clip ended",
+      "detail": "q2-vague"
+    },
+    {
+      "ms": 55521,
+      "event": "recognition ended",
+      "detail": ""
+    },
+    {
+      "ms": 56159,
+      "event": "graded"
+    },
+    {
+      "ms": 61012,
+      "event": "listening",
+      "detail": ""
+    },
+    {
+      "ms": 61856,
+      "event": "clip started",
+      "detail": "q2-followup-good"
+    },
+    {
+      "ms": 66842,
+      "event": "clip ended",
+      "detail": "q2-followup-good"
+    },
+    {
+      "ms": 71018,
+      "event": "recognition ended",
+      "detail": ""
+    },
+    {
+      "ms": 71798,
+      "event": "graded"
+    },
+    {
+      "ms": 78130,
+      "event": "listening",
+      "detail": ""
+    },
+    {
+      "ms": 78939,
+      "event": "clip started",
+      "detail": "q3-dont-know"
+    },
+    {
+      "ms": 79898,
+      "event": "clip ended",
+      "detail": "q3-dont-know"
+    },
+    {
+      "ms": 83969,
+      "event": "recognition ended",
+      "detail": ""
+    },
+    {
+      "ms": 83977,
+      "event": "graded"
+    },
+    {
+      "ms": 89610,
+      "event": "listening",
+      "detail": ""
+    },
+    {
+      "ms": 90436,
+      "event": "clip started",
+      "detail": "q4-wrong"
+    },
+    {
+      "ms": 95162,
+      "event": "clip ended",
+      "detail": "q4-wrong"
+    },
+    {
+      "ms": 99440,
+      "event": "recognition ended",
+      "detail": ""
+    },
+    {
+      "ms": 100207,
+      "event": "graded"
+    },
+    {
+      "ms": 106219,
+      "event": "listening",
+      "detail": ""
+    },
+    {
+      "ms": 107031,
+      "event": "clip started",
+      "detail": "q3-dont-know"
+    },
+    {
+      "ms": 107983,
+      "event": "clip ended",
+      "detail": "q3-dont-know"
+    },
+    {
+      "ms": 112051,
+      "event": "recognition ended",
+      "detail": ""
+    },
+    {
+      "ms": 112742,
+      "event": "graded"
+    }
+  ]
+}

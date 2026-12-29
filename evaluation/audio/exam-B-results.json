@@ -1,0 +1,213 @@
+{
+  "note": "Full exam from synthetic speech files through installed Chrome's real speech recognition, graded by the real model. Not a live microphone, not a real student.",
+  "date": "2026-12-29T11:42:52.453Z",
+  "mainModel": "gemini-3.5-flash-lite",
+  "plan": [
+    [
+      "q1-good-noise",
+      "q3-dont-know"
+    ],
+    [
+      "q2-followup-good",
+      "q3-dont-know"
+    ],
+    [
+      "q3-good-terms",
+      "q3-dont-know"
+    ],
+    [
+      "q4-good",
+      "q3-dont-know"
+    ]
+  ],
+  "verdicts": [
+    "1. Defended",
+    "3. Defended",
+    "2. Defended",
+    "4. Defended"
+  ],
+  "grades": [
+    {
+      "question": "What happens when the immediate option is set to true versus false?",
+      "transcript": "if it is true it log straight away when a request contain if it is false it was until the responsious finish so can lock the status and the time taken",
+      "status": 200,
+      "result": {
+        "verdict": "defended",
+        "pointsCovered": [
+          "When true, the request is logged as soon as it arrives.",
+          "When false, logging waits until response headers are set and the response finishes."
+        ],
+        "pointsMissed": [
+          "The code uses onHeaders and onFinished to defer logging in the false case."
+        ],
+        "majorError": false,
+        "reason": "You explained how immediate logging works and that false waits for the response to finish, but you missed mentioning how onHeaders and onFinished are used to defer it.",
+        "followUp": ""
+      }
+    },
+    {
+      "question": "What would happen if the regular expression used in compile failed to match a token syntax?",
+      "transcript": "the token name would just say as playing text in the logline you would not crash",
+      "status": 200,
+      "result": {
+        "verdict": "defended",
+        "pointsCovered": [
+          "The resulting log line would contain the raw token placeholder (e.g., :token).",
+          "No runtime error occurs; the format simply does not substitute the value."
+        ],
+        "pointsMissed": [
+          "The token would remain unchanged in the generated string."
+        ],
+        "majorError": false,
+        "reason": "You correctly explained that the text remains unchanged and avoids crashing, but you missed explaining that the token placeholder stays in the output.",
+        "followUp": ""
+      }
+    },
+    {
+      "question": "Why does the remote‑user token return undefined when auth(req) returns falsy?",
+      "transcript": "auto Wreck read the authorisation header from wreck.theidal if the header is missing it gives back nothing so the token is undefine and Morgan printed",
+      "status": 502,
+      "result": {
+        "error": "The AI model is not responding properly. Please try again in a minute."
+      }
+    },
+    {
+      "question": "Why does the remote‑user token return undefined when auth(req) returns falsy?",
+      "transcript": "auto Wreck read the authorisation header from wreck.theidal if the header is missing it gives back nothing so the token is undefine and Morgan printed",
+      "status": 200,
+      "result": {
+        "verdict": "defended",
+        "pointsCovered": [
+          "auth(req) returns null/undefined when no Authorization header is present.",
+          "Returning undefined signals that the token has no value, causing the format to insert a dash."
+        ],
+        "pointsMissed": [
+          "It avoids logging a misleading empty string for unauthenticated requests."
+        ],
+        "majorError": false,
+        "reason": "You explained that auth reads the header and returns nothing when missing, making the token undefined, but you missed why returning undefined is used to prevent logging an empty string.",
+        "followUp": ""
+      }
+    },
+    {
+      "question": "What breaks if headersSent always returned false even after the response is sent?",
+      "transcript": "then get status things nothing was sent so the status is undefined the log show the dash and the Dev former loses its colour",
+      "status": 200,
+      "result": {
+        "verdict": "defended",
+        "pointsCovered": [
+          "Status‑related tokens would be undefined, causing '-' in logs.",
+          "The dev format would never show colored status codes."
+        ],
+        "pointsMissed": [
+          "Any logic that depends on knowing whether headers were sent would be inaccurate."
+        ],
+        "majorError": false,
+        "reason": "You explained how the log shows a dash for status and the dev format loses its colour, but you missed explaining how other logic depending on header state would be affected.",
+        "followUp": ""
+      }
+    }
+  ],
+  "audioLog": [
+    {
+      "ms": 8013,
+      "event": "listening",
+      "detail": ""
+    },
+    {
+      "ms": 8882,
+      "event": "clip started",
+      "detail": "q1-good-noise"
+    },
+    {
+      "ms": 19701,
+      "event": "clip ended",
+      "detail": "q1-good-noise"
+    },
+    {
+      "ms": 23959,
+      "event": "recognition ended",
+      "detail": ""
+    },
+    {
+      "ms": 25963,
+      "event": "graded"
+    },
+    {
+      "ms": 31897,
+      "event": "listening",
+      "detail": ""
+    },
+    {
+      "ms": 32774,
+      "event": "clip started",
+      "detail": "q2-followup-good"
+    },
+    {
+      "ms": 38603,
+      "event": "clip ended",
+      "detail": "q2-followup-good"
+    },
+    {
+      "ms": 42525,
+      "event": "recognition ended",
+      "detail": ""
+    },
+    {
+      "ms": 43927,
+      "event": "graded"
+    },
+    {
+      "ms": 50351,
+      "event": "listening",
+      "detail": ""
+    },
+    {
+      "ms": 51313,
+      "event": "clip started",
+      "detail": "q3-good-terms"
+    },
+    {
+      "ms": 63007,
+      "event": "clip ended",
+      "detail": "q3-good-terms"
+    },
+    {
+      "ms": 66877,
+      "event": "recognition ended",
+      "detail": ""
+    },
+    {
+      "ms": 67770,
+      "event": "graded"
+    },
+    {
+      "ms": 84377,
+      "event": "graded"
+    },
+    {
+      "ms": 90107,
+      "event": "listening",
+      "detail": ""
+    },
+    {
+      "ms": 91059,
+      "event": "clip started",
+      "detail": "q4-good"
+    },
+    {
+      "ms": 99754,
+      "event": "clip ended",
+      "detail": "q4-good"
+    },
+    {
+      "ms": 103963,
+      "event": "recognition ended",
+      "detail": ""
+    },
+    {
+      "ms": 105217,
+      "event": "graded"
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "note": "Audio files played into installed Chrome's real speech recognition (en-IN). Recorded human speech, not a live microphone.",
+  "date": "2026-12-29T11:30:07.415Z",
+  "results": [
+    {
+      "name": "ksp_0001",
+      "expected": "Author of the danger trail, Philip Steels, etc.",
+      "heard": "author of the danger trial Philippe Steel sector",
+      "error": null,
+      "wordErrorRate": 0.5,
+      "termsMissed": [],
+      "cutOffEarly": false,
+      "chromeRestarts": 0
+    },
+    {
+      "name": "ksp_0002",
+      "expected": "Not at this particular case, Tom, apologized Whittemore.",
+      "heard": "not at this particular case term apologized with more",
+      "error": null,
+      "wordErrorRate": 0.38,
+      "termsMissed": [],
+      "cutOffEarly": false,
+      "chromeRestarts": 0
+    },
+    {
+      "name": "ksp_0003",
+      "expected": "For the twentieth time that evening the two men shook hands.",
+      "heard": "for the 28th time that evening that two men shoe cats",
+      "error": null,
+      "wordErrorRate": 0.36,
+      "termsMissed": [],
+      "cutOffEarly": false,
+      "chromeRestarts": 0
+    },
+    {
+      "name": "ksp_0005",
+      "expected": "Will we ever forget it.",
+      "heard": "will we ever forget it",
+      "error": null,
+      "wordErrorRate": 0,
+      "termsMissed": [],
+      "cutOffEarly": false,
+      "chromeRestarts": 0
+    },
+    {
+      "name": "ksp_0007",
+      "expected": "And you always want to see it in the superlative degree.",
+      "heard": "and you always want to see it in the superlative degree",
+      "error": null,
+      "wordErrorRate": 0,
+      "termsMissed": [],
+      "cutOffEarly": false,
+      "chromeRestarts": 0
+    },
+    {
+      "name": "ksp_0009",
+      "expected": "He turned sharply, and faced Gregson across the table.",
+      "heard": "hidden sharply and faced correction across the table",
+      "error": null,
+      "wordErrorRate": 0.33,
+      "termsMissed": [],
+      "cutOffEarly": false,
+      "chromeRestarts": 0
+    },
+    {
+      "name": "ksp_0010",
+      "expected": "I'm playing a single hand in what looks like a losing game.",
+      "heard": "I am playing a single hand in what looks like a losing game",
+      "error": null,
+      "wordErrorRate": 0.17,
+      "termsMissed": [],
+      "cutOffEarly": false,
+      "chromeRestarts": 0
+    },
+    {
+      "name": "ksp_0011",
+      "expected": "If I ever needed a fighter in my life I need one now.",
+      "heard": "if I ever needed a fighter in my life I need one now",
+      "error": null,
+      "wordErrorRate": 0,
+      "termsMissed": [],
+      "cutOffEarly": false,
+      "chromeRestarts": 0
+    },
+    {
+      "name": "ksp_0012",
+      "expected": "Gregson shoved back his chair and rose to his feet.",
+      "heard": "grix and shout back is chair and roast to his feet",
+      "error": null,
+      "wordErrorRate": 0.5,
+      "termsMissed": [],
+      "cutOffEarly": false,
+      "chromeRestarts": 0
+    },
+    {
+      "name": "ksp_0015",
+      "expected": "It's the aurora borealis.",
+      "heard": "it's the Arora Borealis",
+      "error": null,
+      "wordErrorRate": 0.25,
+      "termsMissed": [],
+      "cutOffEarly": false,
+      "chromeRestarts": 0
+    },
+    {
+      "name": "ksp_0019",
+      "expected": "I followed the line of the proposed railroad, looking for chances.",
+      "heard": "I followed the line of the proposal rail Road looking for chances",
+      "error": null,
+      "wordErrorRate": 0.27,
+      "termsMissed": [],
+      "cutOffEarly": false,
+      "chromeRestarts": 0
+    },
+    {
+      "name": "ksp_0025",
+      "expected": "I was about to do this when cooler judgment prevailed.",
+      "heard": "I was about to do this when cooler judgement prevailed",
+      "error": null,
+      "wordErrorRate": 0.1,
+      "termsMissed": [],
+      "cutOffEarly": false,
+      "chromeRestarts": 0
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "note": "Real model replies to typed answers written by AI. Not real students.",
+  "date": "2026-12-29T11:38:03.262Z",
+  "answers": [
+    {
+      "name": "good",
+      "question": "What happens when the immediate option is set to true versus false?",
+      "expectedPoints": [
+        "When true, the request is logged as soon as it arrives.",
+        "When false, logging waits until response headers are set and the response finishes.",
+        "The code uses onHeaders and onFinished to defer logging in the false case."
+      ],
+      "transcript": "if it is true it logs straight away when the request comes in, before the response is done. if false it waits for the response to finish so it can log the status and the time taken"
+    }
+  ],
+  "runs": [
+    {
+      "answer": "good",
+      "run": 1,
+      "status": 200,
+      "result": {
+        "verdict": "defended",
+        "pointsCovered": [
+          "When true, the request is logged as soon as it arrives.",
+          "When false, logging waits until response headers are set and the response finishes."
+        ],
+        "pointsMissed": [
+          "The code uses onHeaders and onFinished to defer logging in the false case."
+        ],
+        "majorError": false,
+        "reason": "You explained immediate vs delayed logging but missed mentioning the onHeaders/onFinished functions.",
+        "followUp": ""
+      },
+      "llmCalls": [
+        {
+          "provider": "groq",
+          "status": 200,
+          "groqRequestsLeftToday": "45",
+          "rawReply": "{\n  \"points\": [\n    {\n      \"covered\": true,\n      \"quote\": \"if it is true it logs straight away when the request comes in, before the response is done.\"\n    },\n    {\n      \"covered\": true,\n      \"quote\": \"if false it waits for the response to finish so it can log the status and the time taken\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    }\n  ],\n  \"majorError\": false,\n  \"reason\": \"You explained immediate vs delayed logging but missed mentioning the onHeaders/onFinished functions.\",\n  \"followUp\": \"How does the code use onHeaders and onFinished when immediate is false?\"\n}"
+        }
+      ]
+    },
+    {
+      "answer": "good",
+      "run": 2,
+      "status": 200,
+      "result": {
+        "verdict": "defended",
+        "pointsCovered": [
+          "When true, the request is logged as soon as it arrives.",
+          "When false, logging waits until response headers are set and the response finishes."
+        ],
+        "pointsMissed": [
+          "The code uses onHeaders and onFinished to defer logging in the false case."
+        ],
+        "majorError": false,
+        "reason": "You explained the true/false behavior but missed mentioning the onHeaders/onFinished functions.",
+        "followUp": ""
+      },
+      "llmCalls": [
+        {
+          "provider": "groq",
+          "status": 200,
+          "groqRequestsLeftToday": "44",
+          "rawReply": "{\n  \"points\": [\n    {\n      \"covered\": true,\n      \"quote\": \"if it is true it logs straight away when the request comes in, before the response is done.\"\n    },\n    {\n      \"covered\": true,\n      \"quote\": \"if false it waits for the response to finish so it can log the status and the time taken\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    }\n  ],\n  \"majorError\": false,\n  \"reason\": \"You explained the true/false behavior but missed mentioning the onHeaders/onFinished functions.\",\n  \"followUp\": \"How does the code use onHeaders and onFinished when immediate is false?\"\n}"
+        }
+      ]
+    },
+    {
+      "answer": "good",
+      "run": 3,
+      "status": 200,
+      "result": {
+        "verdict": "defended",
+        "pointsCovered": [
+          "When true, the request is logged as soon as it arrives.",
+          "When false, logging waits until response headers are set and the response finishes."
+        ],
+        "pointsMissed": [
+          "The code uses onHeaders and onFinished to defer logging in the false case."
+        ],
+        "majorError": false,
+        "reason": "You explained the true/false behavior but missed mentioning the onHeaders and onFinished functions.",
+        "followUp": ""
+      },
+      "llmCalls": [
+        {
+          "provider": "groq",
+          "status": 200,
+          "groqRequestsLeftToday": "43",
+          "rawReply": "{\n  \"points\": [\n    {\n      \"covered\": true,\n      \"quote\": \"if it is true it logs straight away when the request comes in, before the response is done.\"\n    },\n    {\n      \"covered\": true,\n      \"quote\": \"if false it waits for the response to finish so it can log the status and the time taken\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    }\n  ],\n  \"majorError\": false,\n  \"reason\": \"You explained the true/false behavior but missed mentioning the onHeaders and onFinished functions.\",\n  \"followUp\": \"How do onHeaders and onFinished contribute to logging when immediate is false?\"\n}"
+        }
+      ]
+    },
+    {
+      "answer": "good",
+      "run": 4,
+      "status": 200,
+      "result": {
+        "verdict": "defended",
+        "pointsCovered": [
+          "When true, the request is logged as soon as it arrives.",
+          "When false, logging waits until response headers are set and the response finishes."
+        ],
+        "pointsMissed": [
+          "The code uses onHeaders and onFinished to defer logging in the false case."
+        ],
+        "majorError": false,
+        "reason": "You explained the true/false behavior but didn't mention the functions used to defer logging.",
+        "followUp": ""
+      },
+      "llmCalls": [
+        {
+          "provider": "groq",
+          "status": 200,
+          "groqRequestsLeftToday": "42",
+          "rawReply": "{\n  \"points\": [\n    {\n      \"covered\": true,\n      \"quote\": \"if it is true it logs straight away when the request comes in, before the response is done.\"\n    },\n    {\n      \"covered\": true,\n      \"quote\": \"if false it waits for the response to finish so it can log the status and the time taken\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    }\n  ],\n  \"majorError\": false,\n  \"reason\": \"You explained the true/false behavior but didn't mention the functions used to defer logging.\",\n  \"followUp\": \"Which functions are used to record the start and finish of the response when immediate is false?\"\n}"
+        }
+      ]
+    },
+    {
+      "answer": "good",
+      "run": 5,
+      "status": 200,
+      "result": {
+        "verdict": "defended",
+        "pointsCovered": [
+          "When true, the request is logged as soon as it arrives.",
+          "When false, logging waits until response headers are set and the response finishes."
+        ],
+        "pointsMissed": [
+          "The code uses onHeaders and onFinished to defer logging in the false case."
+        ],
+        "majorError": false,
+        "reason": "You explained the true/false behavior but missed mentioning the onHeaders/onFinished functions.",
+        "followUp": ""
+      },
+      "llmCalls": [
+        {
+          "provider": "groq",
+          "status": 200,
+          "groqRequestsLeftToday": "41",
+          "rawReply": "{\n  \"points\": [\n    {\n      \"covered\": true,\n      \"quote\": \"if it is true it logs straight away when the request comes in, before the response is done.\"\n    },\n    {\n      \"covered\": true,\n      \"quote\": \"if false it waits for the response to finish so it can log the status and the time taken\"\n    },\n    {\n      \"covered\": false,\n      \"quote\": \"\"\n    }\n  ],\n  \"majorError\": false,\n  \"reason\": \"You explained the true/false behavior but missed mentioning the onHeaders/onFinished functions.\",\n  \"followUp\": \"How does the code use onHeaders and onFinished when immediate is false?\"\n}"
+        }
+      ]
+    }
+  ]
+}

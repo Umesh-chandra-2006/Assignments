@@ -99,8 +99,62 @@ textarea {
   #code { height: 45vh; }
 }
 
-.result { padding: 16px 0; border-top: 1px solid var(--line); }
-.result h3 { margin: 0; }
-.result p { margin: 6px 0; overflow-wrap: anywhere; }
-.verdict { font-weight: 600; }
-.notice { padding: 12px; background: #ffe9a8; border-radius: 6px; }
+.notice { padding: 12px; background: #e8ebf1; border-radius: 6px; }
+#score { margin: 0; font-size: 1.35rem; font-weight: 600; }
+
+/* Heatmap: one background colour per verdict */
+.defended { background: #bfe8cd; }
+.partial { background: #ffdf94; }
+.not_defended { background: #f8c1bb; }
+.ungraded { background: #d9dde5; }
+
+#legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; padding: 0; list-style: none; }
+#legend li { padding: 4px 12px; border: 1px solid var(--line); border-radius: 6px; }
+
+#results { display: grid; grid-template-columns: 3fr 2fr; gap: 32px; align-items: start; }
+#heatmap { min-width: 0; font: 14px/1.6 ui-monospace, Consolas, monospace; }
+#heatmap h3 { margin: 24px 0 8px; font: 600 1.05rem system-ui, sans-serif; overflow-wrap: anywhere; }
+#heatmap h3:first-child { margin-top: 0; }
+#heatmap summary { padding: 6px 12px; color: var(--muted); cursor: pointer; }
+.lines { overflow-x: auto; }
+
+.block {
+  display: block;
+  width: 100%;
+  padding: 0 0 6px;
+  overflow-x: auto;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  border: 2px solid transparent;
+  border-radius: 6px;
+}
+.block.defended { background: #bfe8cd; }
+.block.partial { background: #ffdf94; }
+.block.not_defended { background: #f8c1bb; }
+.block.ungraded { background: #d9dde5; }
+.block[aria-pressed="true"] { border-color: var(--ink); }
+#heatmap .line { display: block; }
+.verdict { display: block; padding: 6px 12px; font: 600 1rem system-ui, sans-serif; }
+
+#details summary {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 10px 16px;
+  color: var(--accent);
+  font-weight: 600;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  cursor: pointer;
+}
+#details form { margin-top: 12px; }
+#details { position: sticky; top: 16px; min-width: 0; max-height: calc(100vh - 32px); overflow: auto; }
+#details h3 { margin: 0 0 8px; }
+#details h4 { margin: 16px 0 4px; }
+#details p, #details ul { margin: 4px 0; overflow-wrap: anywhere; }
+.badge { display: inline-block; padding: 2px 10px; font-weight: 600; border-radius: 6px; }
+
+@media (max-width: 760px) {
+  #results { grid-template-columns: 1fr; }
+  #details { position: static; max-height: none; order: -1; }
+}
