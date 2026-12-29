@@ -1,7 +1,7 @@
 import { AppError, sendError } from "../lib/errors.js";
 import { askLLM } from "../lib/llm.js";
 import { checkRateLimit } from "../lib/rate-limit.js";
-import { getMode } from "../lib/modes.js";
+import { getMode, isAboutCode } from "../lib/modes.js";
 
 const MAX_IDENTIFIERS = 60;
 
@@ -207,6 +207,8 @@ async function gradeAnswer(input, mode) {
   // One follow-up at most, before any appeal, for a partial or vague answer but not a plainly wrong one.
   const isWrong = verdict === "not_defended" && reply.majorError;
   const mayFollowUp = !input.followUp && !input.appeal && verdict !== "defended" && !isWrong;
+  let followUp = mayFollowUp ? reply.followUp.trim() : "";
+  if (mode.decisionsOnly && isAboutCode(followUp, input.snippet)) followUp = "";
   return {
     verdict,
     pointsCovered,
@@ -214,7 +216,7 @@ async function gradeAnswer(input, mode) {
     alternative,
     majorError: reply.majorError,
     reason: reply.reason,
-    followUp: mayFollowUp ? reply.followUp.trim() : "",
+    followUp,
   };
 }
 

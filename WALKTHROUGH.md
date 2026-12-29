@@ -14,7 +14,7 @@
 7. **`lib/llm.js`** calls the main model, checks the JSON, retries once if it is invalid, then tries the backup.
 8. **`api/grade.js`** throws away points without a real quote and a claim. `checkAlternative()` does the same for a correct
    reason we did not expect, which also needs a real quote from the code. `decideVerdict()` picks the verdict.
-9. **`app.js` `gradeCurrent()`** asks the follow-up if there is one, or moves to the next question.
+9. **`app.js` `gradeCurrent()`** saves the grade, then `continueQuestion()` asks the follow-up if there is one, or moves to the next question. The same function resumes the exam after Back and Forward.
 10. **`results.js` `renderFile()`** colours the question's lines using `describeAnswer()` from `report.js`.
 
 ## Each file

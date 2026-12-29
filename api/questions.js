@@ -3,13 +3,15 @@ import { loadRepoFiles } from "../lib/github.js";
 import { findSnippet } from "../lib/snippets.js";
 import { askLLM } from "../lib/llm.js";
 import { checkRateLimit } from "../lib/rate-limit.js";
-import { getMode } from "../lib/modes.js";
+import { getMode, isAboutCode } from "../lib/modes.js";
 
 const QUESTION_COUNT = 5;
 const MIN_QUESTIONS = 3;
 const MAX_SNIPPET_LINES = 20;
 // About 5,000 tokens. Groq's free tier allows 8,000 a minute, including the reply.
 const MAX_PROMPT_CHARS = 20000;
+// Smaller, because READMEs use more tokens per character and more questions are written.
+const MAX_DECISION_PROMPT_CHARS = 13000;
 
 const SYSTEM = `You are an oral examiner checking whether a student understands their own code.
 Write ${QUESTION_COUNT} questions about the files you are given.
@@ -29,29 +31,34 @@ Your style for this exam. If it disagrees with a rule above about what to ask, f
 `; // the mode's own rules are added here
 
 const text = { type: "string" };
-const SCHEMA = {
+const QUESTION_FIELDS = {
+  file: text,
+  snippet: text,
+  question: text,
+  expectedPoints: { type: "array", items: text },
+  explanation: text,
+  difficulty: { type: "string", enum: ["easy", "medium", "hard"] },
+};
+// The LLM fills fields in this order. Starting from the decision, not from lines
+// of code, is what keeps Built with AI questions away from the code.
+const DECISION_FIELDS = { decision: text, question: text, ...QUESTION_FIELDS };
+
+const makeSchema = (fields) => ({
   type: "object",
   properties: {
     questions: {
       type: "array",
       items: {
         type: "object",
-        properties: {
-          file: text,
-          snippet: text,
-          question: text,
-          expectedPoints: { type: "array", items: text },
-          explanation: text,
-          difficulty: { type: "string", enum: ["easy", "medium", "hard"] },
-        },
-        required: ["file", "snippet", "question", "expectedPoints", "explanation", "difficulty"],
+        properties: fields,
+        required: Object.keys(fields),
         additionalProperties: false,
       },
     },
   },
   required: ["questions"],
   additionalProperties: false,
-};
+});
 
 // Long files are cut at a line break, so questions only cover their first part.
 function shorten(content, maxChars) {
@@ -60,18 +67,15 @@ function shorten(content, maxChars) {
   return cut.slice(0, cut.lastIndexOf("\n"));
 }
 
-function buildPrompt(files) {
-  const maxChars = MAX_PROMPT_CHARS / files.length;
+function buildPrompt({ files, paths }, mode) {
+  let about = "";
+  if (mode.decisionsOnly) {
+    about = `Every file name in the project:\n${shorten(paths.join("\n"), 1000)}\n\n`;
+  }
+  const limit = mode.decisionsOnly ? MAX_DECISION_PROMPT_CHARS : MAX_PROMPT_CHARS;
+  const maxChars = (limit - about.length) / files.length;
   const listing = files.map((file) => ({ file: file.path, content: shorten(file.content, maxChars) }));
-  return `Files, as JSON:\n${JSON.stringify(listing)}`;
-}
-
-// True if the question says a name from the code, even split up ("active count"
-// for activeCount). Only joined names count, since "queue" is also plain English.
-export function mentionsCodeName(question, code) {
-  const names = (code.match(/[A-Za-z_$][\w$]*/g) || []).filter((name) => /[a-z][A-Z]|[A-Za-z]_[A-Za-z]/.test(name));
-  const squash = (value) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
-  return names.some((name) => squash(question).includes(squash(name)));
+  return `${about}Files, as JSON:\n${JSON.stringify(listing)}`;
 }
 
 // Check one question from the LLM. Returns a clean question, or null to drop it.
@@ -79,10 +83,10 @@ function checkQuestion(raw, files, mode) {
   const file = files.find((f) => f.path === raw?.file);
   if (!file || typeof raw.snippet !== "string" || typeof raw.question !== "string") return null;
   if (raw.question.trim() === "" || raw.question.trim().split(/\s+/).length >= 30) return null;
-  if (mode.noCodeNames && mentionsCodeName(raw.question, file.content)) return null;
+  if (mode.decisionsOnly && isAboutCode(raw.question, file.isReadme ? "" : file.content)) return null;
   if (!Array.isArray(raw.expectedPoints) || raw.expectedPoints.length < 2) return null;
 
-  const found = findSnippet(file.content, raw.snippet);
+  const found = findSnippet(file.content, raw.snippet, file.isReadme);
   if (!found || found.endLine - found.startLine >= MAX_SNIPPET_LINES) return null;
 
   return {
@@ -99,15 +103,21 @@ function overlaps(a, b) {
   return a.file === b.file && a.startLine <= b.endLine && b.startLine <= a.endLine;
 }
 
-async function generateQuestions(files, mode) {
+async function generateQuestions(repo, mode) {
+  const { files } = repo;
   const questions = [];
   // Second attempt only runs if the first leaves too few questions.
   for (let attempt = 1; attempt <= 2 && questions.length < MIN_QUESTIONS; attempt++) {
-    const answer = await askLLM({
-      system: SYSTEM + mode.questions,
-      prompt: buildPrompt(files),
-      schema: SCHEMA,
+    const request = askLLM({
+      system: mode.system || SYSTEM + mode.questions,
+      prompt: buildPrompt(repo, mode),
+      schema: makeSchema(mode.decisionsOnly ? DECISION_FIELDS : QUESTION_FIELDS),
       isValid: (reply) => Array.isArray(reply.questions),
+    });
+    // If the retry fails, a short exam is better than none.
+    const answer = await request.catch((error) => {
+      if (questions.length === 0) throw error;
+      return { questions: [] };
     });
     const rawQuestions = answer.questions;
 
@@ -116,7 +126,7 @@ async function generateQuestions(files, mode) {
       const isNew = question && !questions.some((other) => overlaps(question, other));
       if (isNew && questions.length < QUESTION_COUNT) questions.push(question);
     }
-    console.log(`Attempt ${attempt}: ${rawQuestions.length} received, ${questions.length} usable so far`);
+    console.log(`${mode.decisionsOnly ? "Decisions. " : ""}Attempt ${attempt}: ${rawQuestions.length} received, ${questions.length} usable so far`);
   }
   if (questions.length === 0) {
     throw new AppError(502, "Could not create questions for this repo. Please try again.");
@@ -130,9 +140,11 @@ export default async function handler(req, res) {
     checkRateLimit(req, "questions", 10); // per 10 minutes
     const modeId = req.body?.mode ?? "viva";
     const mode = getMode(modeId);
-    const { name, files } = await loadRepoFiles(req.body?.repoUrl);
-    const questions = await generateQuestions(files, mode);
-    res.status(200).json({ repo: name, mode: modeId, files, questions });
+    const repo = await loadRepoFiles(req.body?.repoUrl);
+    // Decisions are often explained in the README, so its lines can be asked about too.
+    if (mode.decisionsOnly && repo.readme) repo.files.unshift({ ...repo.readme, isReadme: true });
+    const questions = await generateQuestions(repo, mode);
+    res.status(200).json({ repo: repo.name, mode: modeId, files: repo.files, questions });
   } catch (error) {
     sendError(res, error);
   }

@@ -48,8 +48,13 @@ button.link:disabled { opacity: 0.8; text-decoration: none; }
 
 textarea { display: block; width: 100%; margin: 8px 0 12px; padding: 12px; color: #15121c; font: inherit; background: #fff; border: 3px solid var(--ink); border-radius: 0; }
 
+/* ---- Pages bar ---- */
+#nav { display: flex; align-items: baseline; gap: 4px; height: 56px; padding: 10px clamp(20px, 3.5vw, 48px); }
+#nav-title { margin-left: auto; overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+
 /* ---- Start page ---- */
 #setup-screen, #ready-screen { display: flex; flex-direction: column; min-height: 100vh; padding: clamp(20px, 3.5vw, 48px); }
+#ready-screen { min-height: calc(100vh - 56px); }
 #setup-screen { gap: 28px; }
 #setup-screen header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; }
 h1 { font-size: 1.9rem; }
@@ -83,7 +88,11 @@ h1 { font-size: 1.9rem; }
 #ready-screen .small { margin-top: 16px; }
 
 /* ---- Exam: the examiner on the left, the code filling the right ---- */
-#exam-screen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); height: 100vh; }
+#exam-screen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); height: calc(100vh - 56px); }
+/* Built with AI: only the question, unless the student asks for the code */
+#exam-screen.no-code { grid-template-columns: minmax(0, 1fr); }
+#exam-screen.no-code #code-panel { display: none; }
+#exam-screen.no-code #question-text { font-size: clamp(2.4rem, 5.6vw, 5.2rem); }
 #question-panel { display: flex; flex-direction: column; gap: 20px; padding: clamp(20px, 3vw, 40px); overflow-y: auto; }
 #progress, .label, #typed-form label { font-weight: 700; }
 #question-text { font-size: clamp(2rem, 3.5vw, 3.4rem); line-height: 1.04; text-wrap: balance; }

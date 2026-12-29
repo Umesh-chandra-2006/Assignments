@@ -48,7 +48,9 @@ results.js + report.js (heatmap, report)
 | Built with AI | Decisions and trade-offs only | More than half the points; sound reasons we did not expect also count |
 
 - `lib/modes.js` holds the instructions, `public/modes.js` the names and text, and `public/style.css` the colours.
-- In Built with AI, code drops any question that says a joined name from the file, such as `activeCount` or "active count". Technical words that are not names can still get through.
+- Built with AI uses its own prompt. It must name a decision before writing the question, and it can ask about the README. Code then drops questions that contain a joined name from the file (`activeCount`) or a word from `CODE_WORDS` in `lib/modes.js`. Other technical wording can still get through.
+- Built with AI hides the code during the exam. "Show the code" brings it back.
+- Each page has its own address (`#ready`, `#exam`, `#results`), so Back and Forward work and an exam can be continued. Reloading still loses the exam, because nothing is stored.
 - The sample's questions are already written, so it runs only in Viva and Roaster.
 - The mode is shown on the results page and in the report.
 

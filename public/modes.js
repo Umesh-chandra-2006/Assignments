@@ -25,6 +25,7 @@ export const MODES = {
   aibuilt: {
     name: "Built with AI",
     tagline: "AI typed it, you directed it. Only decisions and trade-offs, no code trivia.",
+    hideCode: true, // shown only if the student asks for it
     example: "Why no database here, and what did that choice cost your users?",
   },
 };

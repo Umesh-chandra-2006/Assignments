@@ -8,6 +8,11 @@
   <script type="module" src="app.js"></script>
 </head>
 <body data-screen="setup" data-mode="viva">
+  <nav id="nav" aria-label="Pages" hidden>
+    <button id="back-button" class="link">Back</button>
+    <button id="home-button" class="link">Home</button>
+    <span id="nav-title"></span>
+  </nav>
   <main>
     <section id="setup-screen">
       <header>
@@ -71,6 +76,7 @@
           <button id="retry-button" hidden>Retry grading</button>
           <button id="repeat-button" class="secondary">Repeat</button>
           <button id="skip-button" class="secondary">Skip</button>
+          <button id="code-button" class="secondary" hidden></button>
         </div>
       </div>
       <div id="code-panel">

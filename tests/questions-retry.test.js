@@ -21,20 +21,25 @@ const badQuestion = () => fakeQuestion("this text is not in the file");
 
 // Replace fetch. Each LLM call receives the next list from llmReplies.
 function useFakeFetch(t, llmReplies) {
-  const calls = { llm: 0 };
-  t.mock.method(globalThis, "fetch", async (url) => {
+  const calls = { llm: 0, prompts: [] };
+  t.mock.method(globalThis, "fetch", async (url, options) => {
     if (url.includes("api.github.com")) {
-      return Response.json({ tree: [{ type: "blob", path: "src/app.js", size: FILE.length }] });
+      return Response.json({ tree: [
+        { type: "blob", path: "src/app.js", size: FILE.length },
+        { type: "blob", path: "README.md", size: 30 },
+      ] });
     }
+    if (url.endsWith("/README.md")) return new Response("A tool for planning weddings");
     if (url.includes("raw.githubusercontent.com")) return new Response(FILE);
 
+    calls.prompts.push(options.body);
     const questions = llmReplies[calls.llm++];
     return Response.json({ choices: [{ message: { content: JSON.stringify({ questions }) } }] });
   });
   return calls;
 }
 
-async function callHandler() {
+async function callHandler(mode) {
   process.env.LLM_API_KEY = "fake-key";
   process.env.LLM_MODEL = "fake-model";
   delete process.env.LLM_FALLBACK_API_KEY;
@@ -43,7 +48,7 @@ async function callHandler() {
     status(code) { this.statusCode = code; return this; },
     json(data) { this.data = data; },
   };
-  await handler({ method: "POST", body: { repoUrl: "https://github.com/owner/repo" } }, res);
+  await handler({ method: "POST", body: { repoUrl: "https://github.com/owner/repo", mode } }, res);
   return res;
 }
 
@@ -74,4 +79,27 @@ test("stops after one retry and reports an error when nothing is usable", async 
   assert.equal(calls.llm, 2);
   assert.equal(res.statusCode, 502);
   assert.match(res.data.error, /Could not create questions/);
+});
+
+test("Built with AI sees the README and drops questions about code", async (t) => {
+  const about = (line, question) => ({ ...goodQuestion(line), decision: "d", question });
+  const calls = useFakeFetch(t, [[
+    about(0, "Why does this function exist?"),
+    about(1, "Why plan weddings without accounts?"),
+    about(2, "Who would be hurt if plans were lost?"),
+    about(3, "What gets expensive with more couples?"),
+    { ...about(4, "Why only weddings?"), file: "README.md", snippet: "A tool for planning weddings" },
+  ]]);
+  const res = await callHandler("aibuilt");
+  assert.deepEqual(res.data.questions.map((q) => q.startLine), [2, 3, 4, 1]);
+  assert.equal(res.data.questions[3].file, "README.md");
+  assert.match(calls.prompts[0], /planning weddings/);
+  assert.match(calls.prompts[0], /never test knowledge of the code/);
+});
+
+test("keeps the good questions when the retry fails", async (t) => {
+  useFakeFetch(t, [[goodQuestion(0), goodQuestion(1)], null, null]); // null is not a valid reply
+  const res = await callHandler();
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.data.questions.length, 2);
 });

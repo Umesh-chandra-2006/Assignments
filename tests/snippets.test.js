@@ -16,3 +16,9 @@ test("rejects text that is missing, repeated, partial or blank", () => {
   assert.equal(findSnippet(FILE, "return"), null); // only part of a line
   assert.equal(findSnippet(FILE, "\n  \n"), null);
 });
+
+test("part of a line is enough only when asked for (READMEs)", () => {
+  const readme = "# Tool\n\nIt runs offline. It has no accounts.";
+  assert.equal(findSnippet(readme, "It has no accounts."), null);
+  assert.equal(findSnippet(readme, "It has no accounts.", true).startLine, 3);
+});

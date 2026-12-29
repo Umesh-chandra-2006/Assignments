@@ -7,8 +7,10 @@ import { renderResults } from "./results.js";
 const find = (id) => document.getElementById(id);
 
 // ---- Exam state, kept only in this page ----
-let exam; // { repo, files, questions }
-let answers; // one per question: { transcript, followUp, result, needsGrading }
+let exam; // { repo, mode, files, questions }
+let answers = null; // null until the exam starts, then one per question: { transcript, followUp, result, needsGrading }
+let finished = false; // true once the results can be shown
+let sampleNote = "";
 let current; // index of the current question
 let useVoice; // false when the microphone cannot be used
 let listener = null; // the active listen() call
@@ -17,12 +19,51 @@ let listener = null; // the active listen() call
 // this one, and stops if the student has moved on in the meantime.
 let turn = 0;
 
-function showScreen(name) {
-  document.body.dataset.screen = name; // the CSS uses this for the cover page
-  for (const screen of ["setup", "ready", "exam", "results"]) {
-    find(`${screen}-screen`).hidden = screen !== name;
-  }
+// ---- Pages ----
+// Each page has its own address, such as #exam, so the browser's Back and
+// Forward buttons work. The exam itself stays in memory.
+const PAGES = {
+  setup: { title: "Defend Your Code", canOpen: () => true, open: showMode },
+  ready: { title: "Get ready", canOpen: () => Boolean(exam), open: showReady },
+  exam: { title: "Exam", canOpen: () => Boolean(answers) && !finished, open: () => showQuestion(current) },
+  results: { title: "Results", canOpen: () => finished, open: () => renderResults({ exam, answers, sampleNote }) },
+};
+
+function showPage(name) {
+  pauseExam(); // leaving the exam must stop the voice and the microphone
+  document.title = PAGES[name].title;
+  document.body.dataset.screen = name;
+  document.body.dataset.mode = name === "setup" ? chosenMode() : exam.mode;
+  for (const page of Object.keys(PAGES)) find(`${page}-screen`).hidden = page !== name;
+  find("nav").hidden = name === "setup";
+  find("nav-title").textContent = name === "setup" ? "" : `${MODES[exam.mode].name}: ${exam.repo}`;
+  scrollTo(0, 0);
+  PAGES[name].open();
 }
+
+const pageAddress = (name) => (name === "setup" ? location.pathname : `#${name}`);
+
+function goTo(name) {
+  history.pushState(null, "", pageAddress(name));
+  showPage(name);
+}
+
+// Swap the current page for another, so Back does not return to it.
+function replaceWith(name) {
+  history.replaceState(null, "", pageAddress(name));
+  showPage(name);
+}
+
+// Back and Forward. A page that no longer makes sense, such as an exam that is
+// over or was lost in a reload, falls back to the start.
+function openAddress() {
+  const name = location.hash.slice(1) || "setup";
+  if (Object.hasOwn(PAGES, name) && PAGES[name].canOpen()) showPage(name);
+  else replaceWith("setup");
+}
+addEventListener("popstate", openAddress);
+find("back-button").addEventListener("click", () => history.back());
+find("home-button").addEventListener("click", () => goTo("setup"));
 
 // ---- Examiner picker ----
 const chosenMode = () => document.querySelector("[name=mode]:checked").value;
@@ -51,15 +92,22 @@ for (const [id, mode] of Object.entries(MODES)) {
   label.append(input, element("span", mode.name));
   find("modes").append(label);
 }
-showMode();
+openAddress();
 
 // ---- Setup ----
-function showReady(loadedExam) {
+function openExam(loadedExam) {
   exam = loadedExam;
+  answers = null;
+  finished = false;
+  sampleNote = "";
+  goTo("ready");
+}
+
+function showReady() {
+  find("start-button").textContent = answers && !finished ? "Continue exam" : "Start exam";
   find("ready-mode").textContent = MODES[exam.mode].name;
   find("ready-silence").textContent = silenceMs() / 1000;
   find("ready-title").textContent = `${exam.questions.length} questions about ${exam.repo}`;
-  showScreen("ready");
 }
 
 async function runSetup(message, action) {
@@ -83,14 +131,14 @@ async function runSetup(message, action) {
 find("repo-form").addEventListener("submit", (event) => {
   event.preventDefault();
   runSetup("Reading the repo and writing questions. This can take up to a minute.", async () => {
-    showReady(await requestQuestions(find("repo-url").value, chosenMode()));
+    openExam(await requestQuestions(find("repo-url").value, chosenMode()));
   });
 });
 
 find("sample-exam-button").addEventListener("click", () => {
   runSetup("Loading the sample.", async () => {
     const sample = await loadSavedFile("sample-exam.json");
-    showReady({ ...sample, mode: chosenMode() });
+    openExam({ ...sample, mode: chosenMode() });
   });
 });
 
@@ -101,9 +149,10 @@ find("sample-result-button").addEventListener("click", () => {
       loadSavedFile("sample-result.json"),
     ]);
     exam = sampleExam;
-    document.body.dataset.mode = exam.mode;
     answers = sampleResult.answers;
-    showResults(sampleResult.note);
+    sampleNote = sampleResult.note;
+    finished = true;
+    goTo("results");
   });
 });
 
@@ -111,9 +160,13 @@ find("start-button").addEventListener("click", async () => {
   find("start-button").disabled = true;
   useVoice = canListen && (await microphoneAllowed());
   find("start-button").disabled = false;
-  answers = exam.questions.map(() => ({ transcript: "", needsGrading: false }));
-  showScreen("exam");
-  showQuestion(0);
+  if (!answers || finished) { // otherwise carry on from the same question
+    answers = exam.questions.map(() => ({ transcript: "", needsGrading: false }));
+    finished = false;
+    sampleNote = "";
+    current = 0;
+  }
+  goTo("exam");
 });
 
 // ---- Exam ----
@@ -137,8 +190,28 @@ function showQuestion(index) {
   const question = exam.questions[index];
   find("progress").textContent = `Question ${index + 1} of ${exam.questions.length}`;
   find("code-title").textContent = `${question.file}, lines ${question.startLine}-${question.endLine}`;
-  renderCode(find("code"), exam.files.find((file) => file.path === question.file), question);
-  ask();
+  showCode(!MODES[exam.mode].hideCode);
+  continueQuestion();
+}
+
+function showCode(visible) {
+  const question = exam.questions[current];
+  find("exam-screen").classList.toggle("no-code", !visible);
+  find("code-button").hidden = !MODES[exam.mode].hideCode;
+  find("code-button").textContent = visible ? "Hide the code" : "Show the code";
+  if (visible) renderCode(find("code"), exam.files.find((file) => file.path === question.file), question);
+}
+
+// Do whatever this question needs next. Also used on returning to the exam.
+function continueQuestion() {
+  const answer = answers[current];
+  if (answer.needsGrading) return gradeCurrent();
+  if (!answer.result) return ask();
+  if (answer.result.followUp && !answer.followUp) {
+    answer.followUp = { question: answer.result.followUp, transcript: "" };
+  }
+  if (answer.followUp && !answer.followUp.transcript) return ask();
+  nextQuestion();
 }
 
 // Called each time Chrome hears more words. The bars jump, and the countdown
@@ -206,32 +279,34 @@ function submitAnswer(text) {
 }
 
 async function gradeCurrent() {
+  const myTurn = turn;
   const answer = answers[current];
   setState("Thinking");
   try {
     answer.result = await requestGrade(exam, exam.questions[current], answer);
     answer.needsGrading = false;
   } catch (error) {
-    return setState("Grading failed", `${error.message} Your answer is saved.`);
+    if (myTurn === turn) setState("Grading failed", `${error.message} Your answer is saved.`);
+    return;
   }
-
-  if (answer.result.followUp && !answer.followUp) {
-    answer.followUp = { question: answer.result.followUp, transcript: "" };
-    ask();
-  } else {
-    nextQuestion();
-  }
+  if (myTurn === turn) continueQuestion(); // otherwise the student left this page
 }
 
-function nextQuestion() {
+function pauseExam() {
   turn++;
   stopSpeaking();
   listener?.cancel();
   listener = null;
-  if (current + 1 < exam.questions.length) showQuestion(current + 1);
-  else showResults();
 }
 
+function nextQuestion() {
+  pauseExam();
+  if (current + 1 < exam.questions.length) return showQuestion(current + 1);
+  finished = true;
+  replaceWith("results");
+}
+
+find("code-button").addEventListener("click", () => showCode(find("exam-screen").classList.contains("no-code")));
 find("done-button").addEventListener("click", () => listener?.finish());
 find("repeat-button").addEventListener("click", ask);
 find("skip-button").addEventListener("click", nextQuestion);
@@ -242,13 +317,4 @@ find("typed-form").addEventListener("submit", (event) => {
   if (text) submitAnswer(text);
 });
 
-// ---- Results ----
-function showResults(sampleNote = "") {
-  renderResults({ exam, answers, sampleNote });
-  showScreen("results");
-}
-
-find("restart-button").addEventListener("click", () => {
-  showMode(); // back from the exam's colours to the chosen examiner
-  showScreen("setup");
-});
+find("restart-button").addEventListener("click", () => goTo("setup"));
