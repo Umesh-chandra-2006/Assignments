@@ -1,0 +1,71 @@
+{
+  "note": "This is a sample result, not a real student's exam. The answers were written for this demo; the verdicts came from the app's real grader.",
+  "answers": [
+    {
+      "transcript": "if it is true it logs straight away when the request comes in, before the response is done. if false it waits for the response to finish so it can log the status and the time taken",
+      "needsGrading": false,
+      "result": {
+        "verdict": "defended",
+        "pointsCovered": [
+          "When true, the request is logged as soon as it arrives.",
+          "When false, logging waits until response headers are set and the response finishes."
+        ],
+        "pointsMissed": [
+          "The code uses onHeaders and onFinished to defer logging in the false case."
+        ],
+        "reason": "you correctly explained that setting immediate to true logs the request right away, while false delays logging until the response finishes",
+        "followUp": ""
+      }
+    },
+    {
+      "transcript": "um I think it would mess up the format somehow",
+      "needsGrading": false,
+      "result": {
+        "verdict": "defended",
+        "pointsCovered": [
+          "The token would remain unchanged in the generated string.",
+          "The resulting log line would contain the raw token placeholder (e.g., :token).",
+          "No runtime error occurs; the format simply does not substitute the value."
+        ],
+        "pointsMissed": [],
+        "reason": "you correctly explained that the token placeholder stays unchanged in the output and that no error is thrown",
+        "followUp": ""
+      },
+      "followUp": {
+        "question": "What exactly appears in the output when the regex doesn’t match a token?",
+        "transcript": "the colon name would just stay as plain text in the log line, it would not crash"
+      }
+    },
+    {
+      "transcript": "I don't know",
+      "needsGrading": false,
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "auth(req) returns null/undefined when no Authorization header is present.",
+          "Returning undefined signals that the token has no value, causing the format to insert a dash.",
+          "It avoids logging a misleading empty string for unauthenticated requests."
+        ],
+        "reason": "You said you did not know.",
+        "followUp": ""
+      }
+    },
+    {
+      "transcript": "so if headers sent is always false then get status thinks nothing was sent, so the status comes out undefined and you just get a dash in the log, and the dev format loses the colours",
+      "needsGrading": false,
+      "result": {
+        "verdict": "defended",
+        "pointsCovered": [
+          "Status‑related tokens would be undefined, causing '-' in logs.",
+          "The dev format would never show colored status codes."
+        ],
+        "pointsMissed": [
+          "Any logic that depends on knowing whether headers were sent would be inaccurate."
+        ],
+        "reason": "you explained that logs would show a dash and the dev format would lose its colors",
+        "followUp": ""
+      }
+    }
+  ]
+}

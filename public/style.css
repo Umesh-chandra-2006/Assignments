@@ -15,7 +15,7 @@ body {
   font: 16px/1.5 system-ui, sans-serif;
 }
 
-main { max-width: 860px; margin: 0 auto; padding: 40px 20px; }
+main { max-width: 1160px; margin: 0 auto; padding: 40px 20px; }
 h1 { margin: 0; }
 label { display: block; margin-bottom: 4px; font-weight: 600; }
 
@@ -39,22 +39,68 @@ button {
   border-radius: 6px;
   cursor: pointer;
 }
-button:disabled { opacity: 0.6; cursor: wait; }
+button:disabled { opacity: 0.6; cursor: not-allowed; }
 
 :focus-visible { outline: 3px solid #8fb0ff; outline-offset: 2px; }
 
 .error { color: var(--error); }
 .muted { color: var(--muted); }
 
-.question { padding: 20px 0; border-top: 1px solid var(--line); }
-.question h2 { margin: 0; font-size: 1.15rem; }
-.question p { margin: 4px 0; overflow-wrap: anywhere; }
+.label { margin: 16px 0 4px; font-weight: 600; }
+.row { margin-top: 16px; }
+[hidden] { display: none !important; }
 
-pre {
-  margin: 12px 0;
-  padding: 12px;
-  overflow-x: auto;
+button.secondary { color: var(--accent); background: #fff; border: 1px solid var(--accent); }
+
+textarea {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  font: inherit;
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+}
+
+/* Exam: code beside the question, stacked on narrow screens */
+#exam-screen { display: grid; grid-template-columns: 3fr 2fr; gap: 32px; margin-top: 16px; }
+#code-panel, #question-panel { min-width: 0; }
+#question-text { margin: 0 0 16px; font-size: 1.35rem; }
+
+#code {
+  position: relative;
+  height: 65vh;
+  overflow: auto;
   background: #f3f5f9;
   border-radius: 6px;
-  font: 14px/1.5 ui-monospace, Consolas, monospace;
+  font: 14px/1.6 ui-monospace, Consolas, monospace;
 }
+.line { width: max-content; min-width: 100%; padding-right: 12px; white-space: pre; }
+.line code { font: inherit; }
+.line-number {
+  display: inline-block;
+  width: 4em;
+  padding-right: 1em;
+  color: var(--muted);
+  text-align: right;
+  user-select: none;
+}
+.current { background: #ffe9a8; }
+
+#state { display: inline-block; margin: 0; padding: 4px 12px; font-weight: 600; background: #e8ebf1; border-radius: 6px; }
+#state[data-state="Listening"] { color: #fff; background: #17734a; }
+#state[data-state="Speaking"] { color: #fff; background: var(--accent); }
+#state[data-state="Grading failed"] { color: #fff; background: var(--error); }
+#transcript { min-height: 3em; margin: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  #exam-screen { grid-template-columns: 1fr; }
+  #question-panel { order: -1; }
+  #code { height: 45vh; }
+}
+
+.result { padding: 16px 0; border-top: 1px solid var(--line); }
+.result h3 { margin: 0; }
+.result p { margin: 6px 0; overflow-wrap: anywhere; }
+.verdict { font-weight: 600; }
+.notice { padding: 12px; background: #ffe9a8; border-radius: 6px; }

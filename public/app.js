@@ -1,65 +1,222 @@
-const form = document.querySelector("#repo-form");
-const urlInput = document.querySelector("#repo-url");
-const loadButton = document.querySelector("#load-button");
-const statusText = document.querySelector("#status");
-const questionList = document.querySelector("#questions");
+import { requestQuestions, requestGrade, loadSavedFile } from "./server.js";
+import { canListen, microphoneAllowed, speak, stopSpeaking, listen } from "./speech.js";
+import { renderCode, renderResult } from "./ui.js";
 
-function showStatus(message, isError = false) {
-  statusText.textContent = message;
-  statusText.classList.toggle("error", isError);
-}
+const find = (id) => document.getElementById(id);
 
-// Create an element. textContent never runs HTML, so repo text is safe to show.
-function element(tag, text = "", className = "") {
-  const node = document.createElement(tag);
-  node.textContent = text;
-  node.className = className;
-  return node;
-}
+// ---- Exam state, kept only in this page ----
+let exam; // { repo, files, questions }
+let answers; // one per question: { transcript, followUp, result, needsGrading }
+let current; // index of the current question
+let useVoice; // false when the microphone cannot be used
+let listener = null; // the active listen() call
 
-async function postJson(url, body) {
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || "The server did not respond properly.");
-  return data;
-}
+// Goes up whenever the exam moves on. Async work compares its own number to
+// this one, and stops if the student has moved on in the meantime.
+let turn = 0;
 
-function renderQuestion(question) {
-  const lines = question.snippet.split("\n");
-  const numbered = lines.map((line, i) => `${question.startLine + i}  ${line}`).join("\n");
-
-  // Shown for testing in Phase 1. The exam itself will not reveal these.
-  const notes = element("details");
-  const points = element("ul");
-  points.append(...question.expectedPoints.map((point) => element("li", point)));
-  notes.append(element("summary", "Expected points (testing only)"), points, element("p", question.explanation));
-
-  const article = element("article", "", "question");
-  article.append(
-    element("h2", `${question.id}. ${question.question}`),
-    element("p", `${question.file}, lines ${question.startLine}-${question.endLine}, ${question.difficulty}`, "muted"),
-    element("pre", numbered),
-    notes
-  );
-  return article;
-}
-
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  loadButton.disabled = true;
-  questionList.replaceChildren();
-  showStatus("Reading the repo and writing questions. This can take up to a minute.");
-  try {
-    const exam = await postJson("/api/questions", { repoUrl: urlInput.value });
-    questionList.replaceChildren(...exam.questions.map(renderQuestion));
-    showStatus(`${exam.questions.length} questions from ${exam.files.length} files in ${exam.repo}.`);
-  } catch (error) {
-    showStatus(error.message, true);
-  } finally {
-    loadButton.disabled = false;
+function showScreen(name) {
+  for (const screen of ["setup", "ready", "exam", "results"]) {
+    find(`${screen}-screen`).hidden = screen !== name;
   }
+}
+
+// ---- Setup ----
+function showReady(loadedExam) {
+  exam = loadedExam;
+  find("ready-title").textContent = `${exam.questions.length} questions about ${exam.repo}`;
+  showScreen("ready");
+}
+
+async function runSetup(message, action) {
+  const buttons = find("setup-screen").querySelectorAll("button");
+  const status = find("setup-status");
+  buttons.forEach((button) => { button.disabled = true; });
+  status.classList.remove("error");
+  status.textContent = message;
+  try {
+    await action();
+    status.textContent = "";
+  } catch (error) {
+    status.classList.add("error");
+    status.textContent = `${error.message} You can still try the sample.`;
+  } finally {
+    buttons.forEach((button) => { button.disabled = false; });
+  }
+}
+
+find("repo-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  runSetup("Reading the repo and writing questions. This can take up to a minute.", async () => {
+    showReady(await requestQuestions(find("repo-url").value));
+  });
 });
+
+find("sample-exam-button").addEventListener("click", () => {
+  runSetup("Loading the sample.", async () => showReady(await loadSavedFile("sample-exam.json")));
+});
+
+find("sample-result-button").addEventListener("click", () => {
+  runSetup("Loading the sample.", async () => {
+    const [sampleExam, sampleResult] = await Promise.all([
+      loadSavedFile("sample-exam.json"),
+      loadSavedFile("sample-result.json"),
+    ]);
+    exam = sampleExam;
+    answers = sampleResult.answers;
+    showResults(sampleResult.note);
+  });
+});
+
+find("start-button").addEventListener("click", async () => {
+  find("start-button").disabled = true;
+  useVoice = canListen && (await microphoneAllowed());
+  find("start-button").disabled = false;
+  answers = exam.questions.map(() => ({ transcript: "", needsGrading: false }));
+  showScreen("exam");
+  showQuestion(0);
+});
+
+// ---- Exam ----
+// Show the state, and enable only the buttons that make sense in it.
+function setState(state, message = "") {
+  find("state").textContent = state;
+  find("state").dataset.state = state;
+  find("message").textContent = message;
+
+  const failed = state === "Grading failed";
+  find("done-button").hidden = failed || !useVoice;
+  find("done-button").disabled = state !== "Listening";
+  find("retry-button").hidden = !failed;
+  find("repeat-button").disabled = failed || state === "Thinking";
+  find("skip-button").disabled = state === "Thinking";
+  find("skip-button").textContent = failed ? "Grade later" : "Skip";
+}
+
+function showQuestion(index) {
+  current = index;
+  const question = exam.questions[index];
+  find("progress").textContent = `Question ${index + 1} of ${exam.questions.length}`;
+  find("code-title").textContent = `${question.file}, lines ${question.startLine}-${question.endLine}`;
+  renderCode(find("code"), exam.files.find((file) => file.path === question.file), question);
+  ask();
+}
+
+// Speak the question (or its follow-up), then collect an answer.
+async function ask() {
+  const myTurn = ++turn;
+  listener?.cancel();
+  listener = null;
+
+  const followUp = answers[current].followUp;
+  const prompt = followUp ? followUp.question : exam.questions[current].question;
+  find("question-text").textContent = followUp ? `Follow-up: ${prompt}` : prompt;
+  find("transcript").textContent = "";
+  find("typed-answer").value = "";
+  find("typed-form").hidden = true;
+
+  setState("Speaking");
+  await speak(prompt); // the microphone stays off until this finishes
+  if (myTurn !== turn) return;
+
+  if (!useVoice) {
+    const why = canListen ? "The microphone is not available." : "This browser does not support speech recognition.";
+    return showTypedAnswer(`${why} You can type instead.`);
+  }
+
+  setState("Listening");
+  try {
+    listener = listen((text) => { find("transcript").textContent = text; });
+    const text = await listener.result;
+    if (myTurn !== turn) return;
+    if (text) return submitAnswer(text);
+    showTypedAnswer("I did not hear anything. Press Repeat to try again, or type your answer.");
+  } catch (error) {
+    if (myTurn !== turn) return;
+    // Keep whatever was heard, so the student can finish it by typing.
+    showTypedAnswer(`${error.message} Press Repeat to try again, or type your answer.`);
+  }
+}
+
+function showTypedAnswer(message) {
+  listener = null;
+  setState("Waiting for you", message);
+  find("typed-answer").value = find("transcript").textContent;
+  find("typed-form").hidden = false;
+  find("typed-answer").focus();
+}
+
+function submitAnswer(text) {
+  const answer = answers[current];
+  (answer.followUp || answer).transcript = text;
+  answer.needsGrading = true; // stays true until grading succeeds
+  find("transcript").textContent = text;
+  find("typed-form").hidden = true;
+  gradeCurrent();
+}
+
+async function gradeCurrent() {
+  const answer = answers[current];
+  setState("Thinking");
+  try {
+    answer.result = await requestGrade(exam, exam.questions[current], answer);
+    answer.needsGrading = false;
+  } catch (error) {
+    return setState("Grading failed", `${error.message} Your answer is saved.`);
+  }
+
+  if (answer.result.followUp && !answer.followUp) {
+    answer.followUp = { question: answer.result.followUp, transcript: "" };
+    ask();
+  } else {
+    nextQuestion();
+  }
+}
+
+function nextQuestion() {
+  turn++;
+  stopSpeaking();
+  listener?.cancel();
+  listener = null;
+  if (current + 1 < exam.questions.length) showQuestion(current + 1);
+  else showResults();
+}
+
+find("done-button").addEventListener("click", () => listener?.finish());
+find("repeat-button").addEventListener("click", ask);
+find("skip-button").addEventListener("click", nextQuestion);
+find("retry-button").addEventListener("click", gradeCurrent);
+find("typed-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const text = find("typed-answer").value.trim();
+  if (text) submitAnswer(text);
+});
+
+// ---- Results ----
+function showResults(sampleNote = "") {
+  find("results-title").textContent = `Results for ${exam.repo}`;
+  find("results-note").textContent = sampleNote;
+  find("results-note").hidden = !sampleNote;
+  find("results").replaceChildren(
+    ...exam.questions.map((question, i) =>
+      renderResult(question, answers[i], (button) => retryFromResults(i, button))
+    )
+  );
+  showScreen("results");
+}
+
+// The exam is over, so a follow-up suggested here is not asked.
+async function retryFromResults(index, button) {
+  button.disabled = true;
+  button.textContent = "Grading";
+  try {
+    answers[index].result = await requestGrade(exam, exam.questions[index], answers[index]);
+    answers[index].needsGrading = false;
+    showResults();
+  } catch {
+    button.disabled = false;
+    button.textContent = "Still failing. Retry grading";
+  }
+}
+
+find("restart-button").addEventListener("click", () => showScreen("setup"));

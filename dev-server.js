@@ -5,8 +5,8 @@ import { readFile } from "node:fs/promises";
 
 const PORT = 3000;
 const PUBLIC = path.resolve("public");
-const API_ROUTES = ["questions"];
-const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript" };
+const API_ROUTES = ["questions", "grade"];
+const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json" };
 
 async function readBody(req) {
   let body = "";
