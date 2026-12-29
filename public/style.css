@@ -165,7 +165,16 @@ body[data-screen="results"] { background: #fff; }
 .block .line-number { color: #fff; }
 .verdict { position: sticky; left: 0; display: block; width: max-content; padding: 8px 12px; font: 700 1.1rem/1.4 "Segoe UI", system-ui, sans-serif; }
 
-#details { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow: auto; }
+#answer-panel { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 20px; max-height: calc(100vh - 48px); }
+#question-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.number { min-width: 52px; padding: 10px; color: #fff; border: 4px solid transparent; }
+.number.defended, .number.defended:hover { background: var(--defended); }
+.number.partial, .number.partial:hover { background: var(--partial); }
+.number.not_defended, .number.not_defended:hover { background: var(--not-defended); }
+.number.ungraded, .number.ungraded:hover { background: var(--ungraded); }
+.number:hover:not(:disabled) { color: #fff; }
+.number[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: 2px; }
+#details { overflow: auto; }
 #details h3 { margin: 0 0 14px; font: var(--poster); font-size: 2rem; font-stretch: condensed; line-height: 1.08; }
 #details h4 { margin: 20px 0 2px; font-size: 1rem; }
 #details p, #details ul { overflow-wrap: anywhere; }
@@ -179,7 +188,7 @@ body[data-screen="results"] { background: #fff; }
   #exam-screen { grid-template-columns: minmax(0, 1fr); height: auto; }
   #code { flex: none; height: 55vh; }
   #results { grid-template-columns: minmax(0, 1fr); }
-  #details { position: static; max-height: none; order: -1; }
+  #answer-panel { position: static; max-height: none; order: -1; }
   #modes label { flex-basis: 45%; }
 }
 @media (max-width: 480px) {

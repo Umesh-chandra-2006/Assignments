@@ -25,8 +25,41 @@ function update() {
   find("score").textContent = scoreText(answers);
   const examined = exam.files.filter((file) => exam.questions.some((q) => q.file === file.path));
   find("heatmap").replaceChildren(...examined.flatMap(renderFile));
+  find("question-nav").replaceChildren(...exam.questions.map(renderNumber));
+  select(selected);
+}
+
+// ---- Moving between questions ----
+function renderNumber(question, index) {
+  const { style, label } = describeAnswer(answers[index]);
+  const button = element("button", String(question.id), `number ${style}`);
+  button.setAttribute("aria-label", `Question ${question.id}: ${label}`);
+  button.dataset.index = index;
+  button.addEventListener("click", () => showAnswer(index));
+  return button;
+}
+
+// Show one question's result, and mark it in the heatmap and the number row.
+function select(index) {
+  selected = index;
+  document.querySelectorAll(".block, .number").forEach((button) => {
+    button.setAttribute("aria-pressed", String(Number(button.dataset.index) === index));
+  });
+  find("previous-result").disabled = index === 0;
+  find("next-result").disabled = index === exam.questions.length - 1;
   renderDetails();
 }
+
+// The same, and also bring its code into view.
+function showAnswer(index) {
+  select(index);
+  find("details").scrollTop = 0;
+  // On narrow screens the code is below the answer, so scrolling would hide the answer.
+  if (innerWidth > 860) document.querySelector(`.block[data-index="${index}"]`).scrollIntoView({ block: "center" });
+}
+
+find("previous-result").addEventListener("click", () => showAnswer(selected - 1));
+find("next-result").addEventListener("click", () => showAnswer(selected + 1));
 
 // ---- Heatmap ----
 function renderLines(lines, firstNumber) {
@@ -50,16 +83,12 @@ function renderUnexamined(lines, start, end) {
 function renderBlock(question, index) {
   const { style, label } = describeAnswer(answers[index]);
   const block = element("button", "", `block ${style}`);
-  block.setAttribute("aria-pressed", String(index === selected));
+  block.dataset.index = index;
   block.append(
     element("span", `${question.id}. ${label}`, "verdict"),
     ...renderLines(question.snippet.split("\n"), question.startLine)
   );
-  block.addEventListener("click", () => {
-    selected = index;
-    document.querySelectorAll(".block").forEach((other) => other.setAttribute("aria-pressed", String(other === block)));
-    renderDetails();
-  });
+  block.addEventListener("click", () => select(index));
   return block;
 }
 
