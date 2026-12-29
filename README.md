@@ -30,10 +30,11 @@ results.js + report.js (heatmap, report)
 - `lib/llm.js` tries the main model, then the backup. Model names starting with `gemini` use Google; others use Groq.
 - Line numbers are found by code. Questions whose snippet is not in the file exactly once are dropped.
 - The LLM never gives a verdict. For each expected point it says whether it was covered and quotes the student.
-  Code rejects quotes the student did not say, then decides:
-  - **Not defended:** no points covered.
-  - **Defended:** more than half covered and no major error.
-  - **Partly defended:** everything else.
+  It may also report one correct reason that was not expected, with a quote from the student and one from the code.
+  Code rejects any quote that is not real, then decides:
+  - **Defended:** no major error, and either more than half the points are covered or the unexpected reason fully answers the question.
+  - **Partly defended:** at least one point covered, or a correct unexpected reason with no major error.
+  - **Not defended:** everything else.
 - If grading fails, the answer is kept with a "Retry grading" button. It is never marked wrong.
 
 ## Known limits
@@ -48,7 +49,9 @@ results.js + report.js (heatmap, report)
   People sharing one network share one limit.
 
 **Grading**
-- A correct reason that is not among the expected points earns nothing. This happened in testing (`FAILURES.md`, number 12).
+- A correct reason that is not among the expected points now counts, but only if the LLM recognises it.
+  If speech recognition garbles it badly, it can still be missed (`FAILURES.md`, number 12).
+- Code can check that quotes are real, but not that the LLM's judgement of them is right.
 - Expected points are written by an LLM and can be incomplete or wrong. Nobody checks them.
 - The same answer can occasionally get a different verdict. See `evaluation/`.
 - "X of Y defended" covers only the questions asked, never the whole repo.

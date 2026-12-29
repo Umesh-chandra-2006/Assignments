@@ -15,7 +15,13 @@ const base = {
 };
 const results = [];
 async function check(name, body, expected) {
-  const { status, data } = await callApi(grade, { ...base, ...body });
+  let reply;
+  for (let attempt = 1; attempt <= 8; attempt++) { // the model is sometimes busy
+    reply = await callApi(grade, { ...base, ...body });
+    if (reply.status === 200) break;
+    await new Promise((done) => setTimeout(done, 3000));
+  }
+  const { status, data } = reply;
   results.push({ name, sent: body, expected, passed: data.verdict === expected, status, result: data });
   console.log(data.verdict === expected ? "PASS" : "FAIL", name, "->", data.verdict, "|", data.reason ?? data.error);
 }

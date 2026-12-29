@@ -105,6 +105,15 @@ function renderDetails() {
       element("h4", "Points covered"), bullets(answer.result.pointsCovered),
       element("h4", "Points missed"), bullets(answer.result.pointsMissed)
     );
+    const { alternative } = answer.result;
+    if (alternative) {
+      nodes.push(
+        element("h4", "Correct point we didn't expect"),
+        element("p", alternative.claim),
+        element("p", "Supported by this code:", "muted"),
+        element("pre", alternative.codeQuote)
+      );
+    }
   }
   nodes.push(element("h4", "About this code"), element("p", question.explanation));
 

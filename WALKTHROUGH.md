@@ -12,7 +12,8 @@
 5. **`server.js` `requestGrade()`** sends the snippet, 20 lines either side, the question, the points and the transcript.
 6. **`api/grade.js`** checks the input. A bare "I don't know" is answered at once. Otherwise it calls `askLLM()`.
 7. **`lib/llm.js`** calls the main model, checks the JSON, retries once if it is invalid, then tries the backup.
-8. **`api/grade.js`** throws away points without a real quote and a claim. `decideVerdict()` picks the verdict.
+8. **`api/grade.js`** throws away points without a real quote and a claim. `checkAlternative()` does the same for a correct
+   reason we did not expect, which also needs a real quote from the code. `decideVerdict()` picks the verdict.
 9. **`app.js` `gradeCurrent()`** asks the follow-up if there is one, or moves to the next question.
 10. **`results.js` `renderFile()`** colours the question's lines using `describeAnswer()` from `report.js`.
 
@@ -41,7 +42,7 @@
 ## Five decisions you may be asked about
 
 1. **Why does code decide the verdict, not the LLM?**
-   The LLM gave the same answer different verdicts. Now it only answers small questions with quotes as evidence, and `decideVerdict()` is 3 lines anyone can check.
+   The LLM gave the same answer different verdicts. Now it only answers small questions with quotes as evidence, and `decideVerdict()` is 4 lines anyone can check.
 2. **Why not trust the LLM's line numbers?**
    LLMs count badly. Searching for the text in the file either finds the right lines or drops the question.
 3. **Why no database, and what does it cost?**
@@ -54,7 +55,7 @@
 ## Three small changes to practise
 
 1. **Change the silence limit.** In `public/speech.js`, set `SILENCE_MS` to `6000`. Update the "4 seconds" text in `public/index.html`. Check by pausing mid-answer.
-2. **Make grading stricter.** In `decideVerdict()` in `api/grade.js`, require every point: `coveredCount === totalCount && !majorError`.
-   Run `npm test`. The `decideVerdict(2, 3, false)` check should fail; explain why, then update it.
+2. **Make grading stricter.** In `decideVerdict()` in `api/grade.js`, change `coveredCount > totalCount / 2` to `coveredCount === totalCount`.
+   Run `npm test`. Two tests should fail, because they expect 2 of 3 points to be enough. Explain why, then update them.
 3. **Show the difficulty.** In `showQuestion()` in `public/app.js`, add `question.difficulty` to the `progress` text:
    `` `Question ${index + 1} of ${exam.questions.length} (${question.difficulty})` ``

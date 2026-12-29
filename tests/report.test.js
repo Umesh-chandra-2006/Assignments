@@ -21,10 +21,12 @@ test("the report shows both verdicts and contains untrusted text", () => {
     repo: "a/b",
     questions: [{ id: 1, file: "x.js", startLine: 1, endLine: 2, snippet: "```\n# not a heading", question: "Why?", explanation: "It runs." }],
   };
-  const answer = { ...DEFENDED, transcript: "# Fake heading\n<b>hi</b>", appeal: { text: "misheard", oldVerdict: "partial" } };
+  const answer = { ...DEFENDED, transcript: "# Fake heading\n<b>hi</b>",
+    result: { ...DEFENDED.result, alternative: { claim: "It saves twice", codeQuote: "save();" } }, appeal: { text: "misheard", oldVerdict: "partial" } };
   const report = buildReport(exam, [answer], "Sample");
   assert.match(report, /Before: Partly defended\. After: Defended\./);
   assert.match(report, /````\n```\n# not a heading\n````/);
   assert.match(report, /> \\# Fake heading\n> \\<b\\>hi/);
+  assert.match(report, /Correct point we didn't expect\*\*\n\n> It saves twice\n\n```\nsave\(\);/);
   assert.match(report, /only the questions asked/);
 });

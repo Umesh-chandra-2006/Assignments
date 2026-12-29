@@ -64,6 +64,10 @@ export function buildReport(exam, answers, sampleNote) {
         "**Points covered**", list(answer.result.pointsCovered),
         "**Points missed**", list(answer.result.pointsMissed)
       );
+      const { alternative } = answer.result;
+      if (alternative) {
+        parts.push("**Correct point we didn't expect**", quote(alternative.claim), codeBlock(alternative.codeQuote));
+      }
     }
     if (answer.appeal) {
       parts.push("**Regraded after an appeal**", quote(answer.appeal.text),

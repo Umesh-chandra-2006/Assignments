@@ -1,0 +1,316 @@
+{
+  "note": "Real replies from gemini-3.5-flash-lite to typed transcripts written by AI. Not real students.",
+  "date": "2026-12-29T11:54:54.201Z",
+  "runs": [
+    {
+      "name": "failed answer, as Chrome heard it",
+      "run": 1,
+      "transcript": "if the function 1000 directly he sink vapour turns it into a rejected promise so the Limited does not cry",
+      "status": 200,
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "It ensures synchronous execution up to the first await inside the wrapper",
+          "It immediately returns the resulting promise to the caller before yielding"
+        ],
+        "alternative": null,
+        "majorError": false,
+        "reason": "You mentioned something about a rejected promise, but that is not why the runner wraps the function in an async IIFE.",
+        "followUp": "How does wrapping the function in an async IIFE affect when the promise is returned to the caller?"
+      },
+      "rawReply": "{\n  \"points\": [\n    {\n      \"quote\": \"\",\n      \"claim\": \"\",\n      \"covered\": false\n    },\n    {\n      \"quote\": \"\",\n      \"claim\": \"\",\n      \"covered\": false\n    }\n  ],\n  \"alternative\": {\n    \"quote\": \"if the function 1000 directly he sink vapour turns it into a rejected promise so the Limited does not cry\",\n    \"claim\": \"it turns it into a rejected promise\",\n    \"codeQuote\": \"const result = (async () => function_(...arguments_))();\",\n    \"kind\": \"wrong\",\n    \"fullyAnswers\": false\n  },\n  \"majorError\": false,\n  \"reason\": \"You mentioned something about a rejected promise, but that is not why the runner wraps the function in an async IIFE.\",\n  \"followUp\": \"How does wrapping the function in an async IIFE affect when the promise is returned to the caller?\"\n}"
+    },
+    {
+      "name": "failed answer, as intended",
+      "run": 1,
+      "transcript": "If the function throws an error directly, the async wrapper turns it into a rejected promise, so the limiter does not crash.",
+      "status": 200,
+      "result": {
+        "verdict": "partial",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "It ensures synchronous execution up to the first await inside the wrapper",
+          "It immediately returns the resulting promise to the caller before yielding"
+        ],
+        "alternative": {
+          "quote": "If the function throws an error directly, the async wrapper turns it into a rejected promise, so the limiter does not crash.",
+          "claim": "the async wrapper turns a direct error into a rejected promise",
+          "codeQuote": "const result = (async () => function_(...arguments_))();",
+          "kind": "correct_new",
+          "fullyAnswers": false
+        },
+        "majorError": false,
+        "reason": "You discussed error handling, but you missed how the wrapper ensures synchronous execution and immediately returns the promise.",
+        "followUp": "When is the promise returned to the caller?"
+      },
+      "rawReply": "{\n  \"points\": [\n    {\n      \"quote\": \"\",\n      \"claim\": \"\",\n      \"covered\": false\n    },\n    {\n      \"quote\": \"\",\n      \"claim\": \"\",\n      \"covered\": false\n    }\n  ],\n  \"alternative\": {\n    \"quote\": \"If the function throws an error directly, the async wrapper turns it into a rejected promise, so the limiter does not crash.\",\n    \"claim\": \"the async wrapper turns a direct error into a rejected promise\",\n    \"codeQuote\": \"const result = (async () => function_(...arguments_))();\",\n    \"kind\": \"correct_new\",\n    \"fullyAnswers\": false\n  },\n  \"majorError\": false,\n  \"reason\": \"You discussed error handling, but you missed how the wrapper ensures synchronous execution and immediately returns the promise.\",\n  \"followUp\": \"When is the promise returned to the caller?\"\n}"
+    },
+    {
+      "name": "good",
+      "run": 1,
+      "transcript": "when one task is done the active count goes down by one and then the next waiting task in the queue starts",
+      "status": 200,
+      "result": {
+        "verdict": "defended",
+        "pointsCovered": [
+          "It decreases the active task count",
+          "It triggers the next function in the queue to run"
+        ],
+        "pointsMissed": [],
+        "alternative": null,
+        "majorError": false,
+        "reason": "You correctly explained that the active count decreases and the next task in the queue is triggered.",
+        "followUp": ""
+      },
+      "rawReply": "{\n  \"points\": [\n    {\n      \"quote\": \"when one task is done the active count goes down by one\",\n      \"claim\": \"the active count goes down by one\",\n      \"covered\": true\n    },\n    {\n      \"quote\": \"and then the next waiting task in the queue starts\",\n      \"claim\": \"the next waiting task in the queue starts\",\n      \"covered\": true\n    }\n  ],\n  \"alternative\": {\n    \"quote\": \"when one task is done the active count goes down by one and then the next waiting task in the queue starts\",\n    \"claim\": \"active count goes down by one and next waiting task in queue starts\",\n    \"codeQuote\": \"activeCount--;\\n\\t\\tresumeNext();\",\n    \"kind\": \"expected\",\n    \"fullyAnswers\": true\n  },\n  \"majorError\": false,\n  \"reason\": \"You correctly explained that the active count decreases and the next task in the queue is triggered.\",\n  \"followUp\": \"\"\n}"
+    },
+    {
+      "name": "vague",
+      "run": 1,
+      "transcript": "it handles the next thing so everything works properly",
+      "status": 200,
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "It decreases the active task count",
+          "It triggers the next function in the queue to run"
+        ],
+        "alternative": null,
+        "majorError": false,
+        "reason": "You did not explain that the active count decreases and the next queued function is triggered.",
+        "followUp": "What happens to the active count and the queue when this function runs?"
+      },
+      "rawReply": "{\n  \"points\": [\n    {\n      \"quote\": \"\",\n      \"claim\": \"\",\n      \"covered\": false\n    },\n    {\n      \"quote\": \"\",\n      \"claim\": \"\",\n      \"covered\": false\n    }\n  ],\n  \"alternative\": {\n    \"quote\": \"\",\n    \"claim\": \"\",\n    \"codeQuote\": \"\",\n    \"kind\": \"none\",\n    \"fullyAnswers\": false\n  },\n  \"majorError\": false,\n  \"reason\": \"You did not explain that the active count decreases and the next queued function is triggered.\",\n  \"followUp\": \"What happens to the active count and the queue when this function runs?\"\n}"
+    },
+    {
+      "name": "wrong",
+      "run": 1,
+      "transcript": "it cancels all the other running tasks and empties the queue",
+      "status": 200,
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "It decreases the active task count",
+          "It triggers the next function in the queue to run"
+        ],
+        "alternative": null,
+        "majorError": true,
+        "reason": "You stated that the function cancels other tasks and empties the queue, but the code actually decrements the active count and calls resumeNext to process the next queued item.",
+        "followUp": ""
+      },
+      "rawReply": "{\n  \"points\": [\n    {\n      \"quote\": \"\",\n      \"claim\": \"\",\n      \"covered\": false\n    },\n    {\n      \"quote\": \"\",\n      \"claim\": \"\",\n      \"covered\": false\n    }\n  ],\n  \"alternative\": {\n    \"quote\": \"it cancels all the other running tasks and empties the queue\",\n    \"claim\": \"it cancels all the other running tasks and empties the queue\",\n    \"codeQuote\": \"activeCount--;\",\n    \"kind\": \"wrong\",\n    \"fullyAnswers\": false\n  },\n  \"majorError\": true,\n  \"reason\": \"You stated that the function cancels other tasks and empties the queue, but the code actually decrements the active count and calls resumeNext to process the next queued item.\",\n  \"followUp\": \"\"\n}"
+    },
+    {
+      "name": "failed answer, as Chrome heard it",
+      "run": 2,
+      "transcript": "if the function 1000 directly he sink vapour turns it into a rejected promise so the Limited does not cry",
+      "status": 200,
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "It ensures synchronous execution up to the first await inside the wrapper",
+          "It immediately returns the resulting promise to the caller before yielding"
+        ],
+        "alternative": null,
+        "majorError": false,
+        "reason": "You did not explain how the async IIFE ensures synchronous execution or immediate promise return.",
+        "followUp": "How does wrapping the function in an async IIFE affect when the promise is returned?"
+      },
+      "rawReply": "{\n  \"points\": [\n    {\n      \"quote\": \"\",\n      \"claim\": \"\",\n      \"covered\": false\n    },\n    {\n      \"quote\": \"\",\n      \"claim\": \"\",\n      \"covered\": false\n    }\n  ],\n  \"alternative\": {\n    \"quote\": \"if the function 1000 directly he sink vapour turns it into a rejected promise so the Limited does not cry\",\n    \"claim\": \"calling directly turns it into a rejected promise\",\n    \"codeQuote\": \"const result = (async () => function_(...arguments_))();\",\n    \"kind\": \"wrong\",\n    \"fullyAnswers\": false\n  },\n  \"majorError\": false,\n  \"reason\": \"You did not explain how the async IIFE ensures synchronous execution or immediate promise return.\",\n  \"followUp\": \"How does wrapping the function in an async IIFE affect when the promise is returned?\"\n}"
+    },
+    {
+      "name": "failed answer, as intended",
+      "run": 2,
+      "transcript": "If the function throws an error directly, the async wrapper turns it into a rejected promise, so the limiter does not crash.",
+      "status": 200,
+      "result": {
+        "verdict": "partial",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "It ensures synchronous execution up to the first await inside the wrapper",
+          "It immediately returns the resulting promise to the caller before yielding"
+        ],
+        "alternative": {
+          "quote": "If the function throws an error directly, the async wrapper turns it into a rejected promise, so the limiter does not crash.",
+          "claim": "the async wrapper turns a direct error into a rejected promise so the limiter does not crash",
+          "codeQuote": "const result = (async () => function_(...arguments_))();",
+          "kind": "correct_new",
+          "fullyAnswers": false
+        },
+        "majorError": false,
+        "reason": "You explained how synchronous errors are caught and turned into rejected promises, but you missed how the IIFE ensures synchronous execution and immediately returns the promise.",
+        "followUp": "What does the immediate execution of the async function return to the caller?"
+      },
+      "rawReply": "{\n  \"points\": [\n    {\n      \"quote\": \"\",\n      \"claim\": \"\",\n      \"covered\": false\n    },\n    {\n      \"quote\": \"\",\n      \"claim\": \"\",\n      \"covered\": false\n    }\n  ],\n  \"alternative\": {\n    \"quote\": \"If the function throws an error directly, the async wrapper turns it into a rejected promise, so the limiter does not crash.\",\n    \"claim\": \"the async wrapper turns a direct error into a rejected promise so the limiter does not crash\",\n    \"codeQuote\": \"const result = (async () => function_(...arguments_))();\",\n    \"kind\": \"correct_new\",\n    \"fullyAnswers\": false\n  },\n  \"majorError\": false,\n  \"reason\": \"You explained how synchronous errors are caught and turned into rejected promises, but you missed how the IIFE ensures synchronous execution and immediately returns the promise.\",\n  \"followUp\": \"What does the immediate execution of the async function return to the caller?\"\n}"
+    },
+    {
+      "name": "good",
+      "run": 2,
+      "transcript": "when one task is done the active count goes down by one and then the next waiting task in the queue starts",
+      "status": 200,
+      "result": {
+        "verdict": "defended",
+        "pointsCovered": [
+          "It decreases the active task count",
+          "It triggers the next function in the queue to run"
+        ],
+        "pointsMissed": [],
+        "alternative": null,
+        "majorError": false,
+        "reason": "You correctly explained that finishing a task decreases the active count and starts the next queued task.",
+        "followUp": ""
+      },
+      "rawReply": "{\n  \"points\": [\n    {\n      \"quote\": \"the active count goes down by one\",\n      \"claim\": \"the active count goes down by one\",\n      \"covered\": true\n    },\n    {\n      \"quote\": \"and then the next waiting task in the queue starts\",\n      \"claim\": \"the next waiting task in the queue starts\",\n      \"covered\": true\n    }\n  ],\n  \"alternative\": {\n    \"quote\": \"when one task is done the active count goes down by one and then the next waiting task in the queue starts\",\n    \"claim\": \"the active count goes down by one and the next waiting task starts\",\n    \"codeQuote\": \"activeCount--;\\n\\t\\tresumeNext();\",\n    \"kind\": \"expected\",\n    \"fullyAnswers\": true\n  },\n  \"majorError\": false,\n  \"reason\": \"You correctly explained that finishing a task decreases the active count and starts the next queued task.\",\n  \"followUp\": \"\"\n}"
+    },
+    {
+      "name": "vague",
+      "run": 2,
+      "transcript": "it handles the next thing so everything works properly",
+      "status": 200,
+      "result": {
+        "verdict": "partial",
+        "pointsCovered": [
+          "It triggers the next function in the queue to run"
+        ],
+        "pointsMissed": [
+          "It decreases the active task count"
+        ],
+        "alternative": null,
+        "majorError": false,
+        "reason": "You mentioned that it handles the next thing, but you did not explain what happens to the active task count.",
+        "followUp": "What happens to the active task count when this function runs?"
+      },
+      "rawReply": "{\n  \"points\": [\n    {\n      \"quote\": \"\",\n      \"claim\": \"\",\n      \"covered\": false\n    },\n    {\n      \"quote\": \"it handles the next thing\",\n      \"claim\": \"it handles the next thing\",\n      \"covered\": true\n    }\n  ],\n  \"alternative\": {\n    \"quote\": \"it handles the next thing so everything works properly\",\n    \"claim\": \"it handles the next thing\",\n    \"codeQuote\": \"resumeNext();\",\n    \"kind\": \"expected\",\n    \"fullyAnswers\": false\n  },\n  \"majorError\": false,\n  \"reason\": \"You mentioned that it handles the next thing, but you did not explain what happens to the active task count.\",\n  \"followUp\": \"What happens to the active task count when this function runs?\"\n}"
+    },
+    {
+      "name": "wrong",
+      "run": 2,
+      "transcript": "it cancels all the other running tasks and empties the queue",
+      "status": 200,
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "It decreases the active task count",
+          "It triggers the next function in the queue to run"
+        ],
+        "alternative": null,
+        "majorError": true,
+        "reason": "You stated that the function cancels other tasks and empties the queue, but the code actually decrements the active count and resumes the next queued item.",
+        "followUp": ""
+      },
+      "rawReply": "{\n  \"points\": [\n    {\n      \"quote\": \"\",\n      \"claim\": \"\",\n      \"covered\": false\n    },\n    {\n      \"quote\": \"\",\n      \"claim\": \"\",\n      \"covered\": false\n    }\n  ],\n  \"alternative\": {\n    \"quote\": \"it cancels all the other running tasks and empties the queue\",\n    \"claim\": \"it cancels all the other running tasks and empties the queue\",\n    \"codeQuote\": \"const next = () => {\\n\\t\\tactiveCount--;\\n\\t\\tresumeNext();\\n\\t};\",\n    \"kind\": \"wrong\",\n    \"fullyAnswers\": false\n  },\n  \"majorError\": true,\n  \"reason\": \"You stated that the function cancels other tasks and empties the queue, but the code actually decrements the active count and resumes the next queued item.\",\n  \"followUp\": \"\"\n}"
+    },
+    {
+      "name": "failed answer, as Chrome heard it",
+      "run": 3,
+      "transcript": "if the function 1000 directly he sink vapour turns it into a rejected promise so the Limited does not cry",
+      "status": 200,
+      "result": {
+        "verdict": "partial",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "It ensures synchronous execution up to the first await inside the wrapper",
+          "It immediately returns the resulting promise to the caller before yielding"
+        ],
+        "alternative": {
+          "quote": "if the function 1000 directly he sink vapour turns it into a rejected promise so the Limited does not cry",
+          "claim": "turns it into a rejected promise",
+          "codeQuote": "const result = (async () => function_(...arguments_))();",
+          "kind": "correct_new",
+          "fullyAnswers": false
+        },
+        "majorError": false,
+        "reason": "You noted that it handles promise rejections, but you missed that it ensures synchronous execution up to the first await and returns the promise immediately.",
+        "followUp": "What happens to any synchronous errors thrown when the function starts executing?"
+      },
+      "rawReply": "{\n  \"points\": [\n    {\n      \"quote\": \"\",\n      \"claim\": \"\",\n      \"covered\": false\n    },\n    {\n      \"quote\": \"\",\n      \"claim\": \"\",\n      \"covered\": false\n    }\n  ],\n  \"alternative\": {\n    \"quote\": \"if the function 1000 directly he sink vapour turns it into a rejected promise so the Limited does not cry\",\n    \"claim\": \"turns it into a rejected promise\",\n    \"codeQuote\": \"const result = (async () => function_(...arguments_))();\",\n    \"kind\": \"correct_new\",\n    \"fullyAnswers\": false\n  },\n  \"majorError\": false,\n  \"reason\": \"You noted that it handles promise rejections, but you missed that it ensures synchronous execution up to the first await and returns the promise immediately.\",\n  \"followUp\": \"What happens to any synchronous errors thrown when the function starts executing?\"\n}"
+    },
+    {
+      "name": "failed answer, as intended",
+      "run": 3,
+      "transcript": "If the function throws an error directly, the async wrapper turns it into a rejected promise, so the limiter does not crash.",
+      "status": 200,
+      "result": {
+        "verdict": "partial",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "It ensures synchronous execution up to the first await inside the wrapper",
+          "It immediately returns the resulting promise to the caller before yielding"
+        ],
+        "alternative": {
+          "quote": "If the function throws an error directly, the async wrapper turns it into a rejected promise, so the limiter does not crash.",
+          "claim": "the async wrapper turns a direct error into a rejected promise",
+          "codeQuote": "const result = (async () => function_(...arguments_))();",
+          "kind": "correct_new",
+          "fullyAnswers": false
+        },
+        "majorError": false,
+        "reason": "You mentioned how errors are handled, but you missed that the async IIFE ensures synchronous execution up to the first await and immediately returns the promise.",
+        "followUp": "What happens to the execution flow and the returned promise before the function hits its first await?"
+      },
+      "rawReply": "{\n  \"points\": [\n    {\n      \"quote\": \"\",\n      \"claim\": \"\",\n      \"covered\": false\n    },\n    {\n      \"quote\": \"\",\n      \"claim\": \"\",\n      \"covered\": false\n    }\n  ],\n  \"alternative\": {\n    \"quote\": \"If the function throws an error directly, the async wrapper turns it into a rejected promise, so the limiter does not crash.\",\n    \"claim\": \"the async wrapper turns a direct error into a rejected promise\",\n    \"codeQuote\": \"const result = (async () => function_(...arguments_))();\",\n    \"kind\": \"correct_new\",\n    \"fullyAnswers\": false\n  },\n  \"majorError\": false,\n  \"reason\": \"You mentioned how errors are handled, but you missed that the async IIFE ensures synchronous execution up to the first await and immediately returns the promise.\",\n  \"followUp\": \"What happens to the execution flow and the returned promise before the function hits its first await?\"\n}"
+    },
+    {
+      "name": "good",
+      "run": 3,
+      "transcript": "when one task is done the active count goes down by one and then the next waiting task in the queue starts",
+      "status": 200,
+      "result": {
+        "verdict": "defended",
+        "pointsCovered": [
+          "It decreases the active task count",
+          "It triggers the next function in the queue to run"
+        ],
+        "pointsMissed": [],
+        "alternative": null,
+        "majorError": false,
+        "reason": "You correctly explained that the active count decreases and the next queued task is triggered when a task finishes.",
+        "followUp": ""
+      },
+      "rawReply": "{\n  \"points\": [\n    {\n      \"quote\": \"when one task is done the active count goes down by one\",\n      \"claim\": \"the active count goes down by one\",\n      \"covered\": true\n    },\n    {\n      \"quote\": \"and then the next waiting task in the queue starts\",\n      \"claim\": \"the next waiting task in the queue starts\",\n      \"covered\": true\n    }\n  ],\n  \"alternative\": {\n    \"quote\": \"when one task is done the active count goes down by one and then the next waiting task in the queue starts\",\n    \"claim\": \"the active count decreases and the next queued task runs\",\n    \"codeQuote\": \"activeCount--;\\n\\t\\tresumeNext();\",\n    \"kind\": \"expected\",\n    \"fullyAnswers\": true\n  },\n  \"majorError\": false,\n  \"reason\": \"You correctly explained that the active count decreases and the next queued task is triggered when a task finishes.\",\n  \"followUp\": \"\"\n}"
+    },
+    {
+      "name": "vague",
+      "run": 3,
+      "transcript": "it handles the next thing so everything works properly",
+      "status": 200,
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "It decreases the active task count",
+          "It triggers the next function in the queue to run"
+        ],
+        "alternative": null,
+        "majorError": false,
+        "reason": "You did not explain what happens when next is called.",
+        "followUp": "Can you explain what happens to the active count and the queue when next is called?"
+      },
+      "rawReply": "{\n  \"points\": [\n    {\n      \"quote\": \"\",\n      \"claim\": \"\",\n      \"covered\": false\n    },\n    {\n      \"quote\": \"\",\n      \"claim\": \"\",\n      \"covered\": false\n    }\n  ],\n  \"alternative\": {\n    \"quote\": \"\",\n    \"claim\": \"\",\n    \"codeQuote\": \"\",\n    \"kind\": \"none\",\n    \"fullyAnswers\": false\n  },\n  \"majorError\": false,\n  \"reason\": \"You did not explain what happens when next is called.\",\n  \"followUp\": \"Can you explain what happens to the active count and the queue when next is called?\"\n}"
+    },
+    {
+      "name": "wrong",
+      "run": 3,
+      "transcript": "it cancels all the other running tasks and empties the queue",
+      "status": 200,
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "It decreases the active task count",
+          "It triggers the next function in the queue to run"
+        ],
+        "alternative": null,
+        "majorError": true,
+        "reason": "You stated that calling next cancels other tasks and empties the queue, but the code actually decreases the active count and resumes the next queued function.",
+        "followUp": ""
+      },
+      "rawReply": "{\n  \"points\": [\n    {\n      \"quote\": \"\",\n      \"claim\": \"\",\n      \"covered\": false\n    },\n    {\n      \"quote\": \"\",\n      \"claim\": \"\",\n      \"covered\": false\n    }\n  ],\n  \"alternative\": {\n    \"quote\": \"it cancels all the other running tasks and empties the queue\",\n    \"claim\": \"it cancels all other running tasks and empties the queue\",\n    \"codeQuote\": \"activeCount--;\\n\\t\\tresumeNext();\",\n    \"kind\": \"wrong\",\n    \"fullyAnswers\": true\n  },\n  \"majorError\": true,\n  \"reason\": \"You stated that calling next cancels other tasks and empties the queue, but the code actually decreases the active count and resumes the next queued function.\",\n  \"followUp\": \"\"\n}"
+    }
+  ]
+}
