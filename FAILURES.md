@@ -20,6 +20,7 @@ No entry is marked **real microphone** yet, because nobody has tested with one. 
 | 12 | audio file, retested typed | A correct answer about `p-limit` was marked "not defended" and called incorrect. | Its reason was not among the LLM-written expected points, and only those counted. | The grader now judges the main reason against the code and can report it as a "Correct point we didn't expect". Code checks a quote from the student and one from the code. Clearly worded, it was "partial" 3 of 3 times with a follow-up. | Partly. With Chrome's garbled words ("the sink vapour" for "async wrapper") it was found in only 1 of 3 runs. |
 | 13 | typed | In the first version of fix 12, the real model never reported an unexpected reason (0 of 6 runs), although every fake-LLM test passed. | The field was optional, so the model left it empty. | The model must now always judge the main reason and label it. | |
 | 14 | typed | The backup model graded with almost no thinking. | The thinking setting was only sent to Groq, and Gemini Flash-Lite defaults to "minimal". | The setting is now sent to both. | |
+| 15 | typed | Groq shortened a code quote to `{ ... }`. The verdict was not affected, but the same thing on a correct unexpected reason would lose the credit. | It was asked for a "piece" of code, so it summarised a long one. | It must now copy one line and never use "...". Then 3 of 3 `p-limit` quotes on Groq were exact. | The model could still misquote. Code would then ignore the reason. |
 
 ## Problems in the test tools, not the app
 

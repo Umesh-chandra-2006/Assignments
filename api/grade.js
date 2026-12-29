@@ -20,7 +20,7 @@ The transcript comes from speech recognition, which garbles code terms. "use sta
 Then always judge the student's main reason on its own, as "alternative". The expected points were written in advance and may miss good answers, so compare this reason with the code itself, not with the points.
 - "quote" is their main reason, copied by the same rules as above.
 - "claim" is what that quote says happens, or why, in a few words. Read garbled words as the code terms they most likely are. Use an empty string if it only names a topic or is too vague to check.
-- "codeQuote" is the one piece of code that best shows whether the claim is true, copied exactly from the snippet or surrounding code. Never quote a comment.
+- "codeQuote" is the one line of code that best shows whether the claim is true. Copy that single line exactly from the snippet or surrounding code. Never shorten it, never write "..." in place of code, and never quote a comment.
 - "kind" is "expected" if the claim repeats an expected point, "correct_new" if the code makes it true and it is not an expected point, "wrong" if the code contradicts it, or "none" if there is no claim. Work out what the code really does in that situation before you choose.
 - "fullyAnswers" is true if the claim alone is a good answer to the question, and false if it is only part of an answer.
 

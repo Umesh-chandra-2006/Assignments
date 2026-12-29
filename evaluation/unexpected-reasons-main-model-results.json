@@ -1,0 +1,81 @@
+{
+  "note": "Real replies from openai/gpt-oss-120b to typed transcripts written by AI. Not real students.",
+  "date": "2026-12-29T12:17:57.802Z",
+  "runs": [
+    {
+      "name": "failed answer, as intended",
+      "run": 1,
+      "transcript": "If the function throws an error directly, the async wrapper turns it into a rejected promise, so the limiter does not crash.",
+      "status": 200,
+      "result": {
+        "verdict": "partial",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "It ensures synchronous execution up to the first await inside the wrapper",
+          "It immediately returns the resulting promise to the caller before yielding"
+        ],
+        "alternative": {
+          "quote": "If the function throws an error directly, the async wrapper turns it into a rejected promise, so the limiter does not crash.",
+          "claim": "async wrapper converts thrown errors into rejected promises to prevent crash",
+          "codeQuote": "const result = (async () => function_(...arguments_))();",
+          "kind": "correct_new",
+          "fullyAnswers": false
+        },
+        "majorError": false,
+        "reason": "You explained that the async wrapper converts thrown errors into rejected promises to keep the limiter from crashing, but you didn’t mention that it also lets the promise be returned immediately and runs synchronously up to the first await.",
+        "followUp": "How does wrapping the call affect when the promise is returned to the caller?"
+      },
+      "rawReply": "{\"points\":[{\"quote\":\"\",\"claim\":\"\",\"covered\":false},{\"quote\":\"\",\"claim\":\"\",\"covered\":false}],\"alternative\":{\"quote\":\"If the function throws an error directly, the async wrapper turns it into a rejected promise, so the limiter does not crash.\",\"claim\":\"async wrapper converts thrown errors into rejected promises to prevent crash\",\"codeQuote\":\"const result = (async () => function_(...arguments_))();\",\"kind\":\"correct_new\",\"fullyAnswers\":false},\"majorError\":false,\"reason\":\"You explained that the async wrapper converts thrown errors into rejected promises to keep the limiter from crashing, but you didn’t mention that it also lets the promise be returned immediately and runs synchronously up to the first await.\",\"followUp\":\"How does wrapping the call affect when the promise is returned to the caller?\"}"
+    },
+    {
+      "name": "failed answer, as intended",
+      "run": 2,
+      "transcript": "If the function throws an error directly, the async wrapper turns it into a rejected promise, so the limiter does not crash.",
+      "status": 200,
+      "result": {
+        "verdict": "partial",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "It ensures synchronous execution up to the first await inside the wrapper",
+          "It immediately returns the resulting promise to the caller before yielding"
+        ],
+        "alternative": {
+          "quote": "If the function throws an error directly, the async wrapper turns it into a rejected promise, so the limiter does not crash.",
+          "claim": "the async wrapper converts a thrown error into a rejected promise, preventing the limiter from crashing",
+          "codeQuote": "const result = (async () => function_(...arguments_))();",
+          "kind": "correct_new",
+          "fullyAnswers": false
+        },
+        "majorError": false,
+        "reason": "You explained that the async wrapper converts thrown errors into rejected promises to avoid crashing the limiter.",
+        "followUp": "Can you also explain how the wrapper affects when the promise is returned to the caller?"
+      },
+      "rawReply": "{\"points\":[{\"quote\":\"\",\"claim\":\"\",\"covered\":false},{\"quote\":\"\",\"claim\":\"\",\"covered\":false}],\"alternative\":{\"quote\":\"If the function throws an error directly, the async wrapper turns it into a rejected promise, so the limiter does not crash.\",\"claim\":\"the async wrapper converts a thrown error into a rejected promise, preventing the limiter from crashing\",\"codeQuote\":\"const result = (async () => function_(...arguments_))();\",\"kind\":\"correct_new\",\"fullyAnswers\":false},\"majorError\":false,\"reason\":\"You explained that the async wrapper converts thrown errors into rejected promises to avoid crashing the limiter.\",\"followUp\":\"Can you also explain how the wrapper affects when the promise is returned to the caller?\"}"
+    },
+    {
+      "name": "failed answer, as intended",
+      "run": 3,
+      "transcript": "If the function throws an error directly, the async wrapper turns it into a rejected promise, so the limiter does not crash.",
+      "status": 200,
+      "result": {
+        "verdict": "partial",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "It ensures synchronous execution up to the first await inside the wrapper",
+          "It immediately returns the resulting promise to the caller before yielding"
+        ],
+        "alternative": {
+          "quote": "If the function throws an error directly, the async wrapper turns it into a rejected promise, so the limiter does not crash.",
+          "claim": "the async wrapper turns a directly thrown error into a rejected promise, preventing the limiter from crashing",
+          "codeQuote": "const result = (async () => function_(...arguments_))();",
+          "kind": "correct_new",
+          "fullyAnswers": false
+        },
+        "majorError": false,
+        "reason": "You explained that the async wrapper converts thrown errors into rejected promises to avoid crashes, but you didn’t mention that it also returns the promise immediately.",
+        "followUp": "How does the async IIFE affect when the promise is returned to the caller?"
+      },
+      "rawReply": "{\"points\":[{\"quote\":\"\",\"claim\":\"\",\"covered\":false},{\"quote\":\"\",\"claim\":\"\",\"covered\":false}],\"alternative\":{\"quote\":\"If the function throws an error directly, the async wrapper turns it into a rejected promise, so the limiter does not crash.\",\"claim\":\"the async wrapper turns a directly thrown error into a rejected promise, preventing the limiter from crashing\",\"codeQuote\":\"const result = (async () => function_(...arguments_))();\",\"kind\":\"correct_new\",\"fullyAnswers\":false},\"majorError\":false,\"reason\":\"You explained that the async wrapper converts thrown errors into rejected promises to avoid crashes, but you didn’t mention that it also returns the promise immediately.\",\"followUp\":\"How does the async IIFE affect when the promise is returned to the caller?\"}"
+    }
+  ]
+}

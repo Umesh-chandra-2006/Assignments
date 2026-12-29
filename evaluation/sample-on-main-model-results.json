@@ -1,0 +1,166 @@
+{
+  "note": "Real replies from openai/gpt-oss-120b to typed answers written by AI. Not real students.",
+  "date": "2026-12-29T12:13:29.312Z",
+  "runs": [
+    {
+      "question": "What happens when the immediate option is set to true versus false?",
+      "transcript": "if it is true it logs straight away when the request comes in, before the response is done. if false it waits for the response to finish so it can log the status and the time taken",
+      "status": 200,
+      "result": {
+        "verdict": "defended",
+        "pointsCovered": [
+          "When true, the request is logged as soon as it arrives.",
+          "When false, logging waits until response headers are set and the response finishes."
+        ],
+        "pointsMissed": [
+          "The code uses onHeaders and onFinished to defer logging in the false case."
+        ],
+        "alternative": null,
+        "majorError": false,
+        "reason": "You explained that true logs immediately and false waits until the response finishes.",
+        "followUp": ""
+      },
+      "llmCalls": [
+        {
+          "provider": "groq",
+          "status": 200,
+          "groqRequestsLeftToday": "30",
+          "rawReply": "{\"points\":[{\"quote\":\"if it is true it logs straight away when the request comes in, before the response is done.\",\"claim\":\"logs straight away when request comes in\",\"covered\":true},{\"quote\":\"if false it waits for the response to finish so it can log the status and the time taken\",\"claim\":\"waits for the response to finish\",\"covered\":true},{\"quote\":\"\",\"claim\":\"\",\"covered\":false}],\"alternative\":{\"quote\":\"if it is true it logs straight away when the request comes in, before the response is done. if false it waits for the response to finish so it can log the status and the time taken\",\"claim\":\"logs immediately when true; waits for response to finish when false\",\"codeQuote\":\"if (immediate) {\\n      // immediate log\\n      logRequest()\\n    } else {\\n      // record response start\\n      onHeaders(res, recordStartTime)\\n\\n      // log when response finished\\n      onFinished(res, logRequest)\\n    }\",\"kind\":\"expected\",\"fullyAnswers\":true},\"majorError\":false,\"reason\":\"You explained that true logs immediately and false waits until the response finishes.\",\"followUp\":\"How does the code defer logging when immediate is false?\"}"
+        }
+      ]
+    },
+    {
+      "question": "What would happen if the regular expression used in compile failed to match a token syntax?",
+      "transcript": "um I think it would mess up the format somehow",
+      "status": 200,
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "The token would remain unchanged in the generated string.",
+          "The resulting log line would contain the raw token placeholder (e.g., :token).",
+          "No runtime error occurs; the format simply does not substitute the value."
+        ],
+        "alternative": null,
+        "majorError": false,
+        "reason": "You said it would mess up the format, but you didn’t explain what actually happens.",
+        "followUp": "What would the output look like for a token that doesn't match the regular expression?"
+      },
+      "llmCalls": [
+        {
+          "provider": "groq",
+          "status": 200,
+          "groqRequestsLeftToday": "29",
+          "rawReply": "{\n  \"points\": [\n    {\n      \"quote\": \"\",\n      \"claim\": \"\",\n      \"covered\": false\n    },\n    {\n      \"quote\": \"\",\n      \"claim\": \"\",\n      \"covered\": false\n    },\n    {\n      \"quote\": \"\",\n      \"claim\": \"\",\n      \"covered\": false\n    }\n  ],\n  \"alternative\": {\n    \"quote\": \"um I think it would mess up the format somehow\",\n    \"claim\": \"\",\n    \"codeQuote\": \"\",\n    \"kind\": \"none\",\n    \"fullyAnswers\": false\n  },\n  \"majorError\": false,\n  \"reason\": \"You said it would mess up the format, but you didn’t explain what actually happens.\",\n  \"followUp\": \"What would the output look like for a token that doesn't match the regular expression?\"\n}"
+        }
+      ]
+    },
+    {
+      "question": "What would happen if the regular expression used in compile failed to match a token syntax?",
+      "transcript": "um I think it would mess up the format somehow",
+      "followUp": {
+        "question": "What would the output look like for a token that doesn't match the regular expression?",
+        "transcript": "the colon name would just stay as plain text in the log line, it would not crash"
+      },
+      "status": 200,
+      "result": {
+        "verdict": "defended",
+        "pointsCovered": [
+          "The token would remain unchanged in the generated string.",
+          "The resulting log line would contain the raw token placeholder (e.g., :token).",
+          "No runtime error occurs; the format simply does not substitute the value."
+        ],
+        "pointsMissed": [],
+        "alternative": null,
+        "majorError": false,
+        "reason": "You explained that unmatched tokens remain as plain text in the output and that no error is thrown.",
+        "followUp": ""
+      },
+      "llmCalls": [
+        {
+          "provider": "groq",
+          "status": 200,
+          "groqRequestsLeftToday": "28",
+          "rawReply": "{\"points\":[{\"quote\":\"the colon name would just stay as plain text in the log line, it would not crash\",\"claim\":\"token stays as plain text\",\"covered\":true},{\"quote\":\"the colon name would just stay as plain text in the log line, it would not crash\",\"claim\":\"raw token placeholder appears\",\"covered\":true},{\"quote\":\"the colon name would just stay as plain text in the log line, it would not crash\",\"claim\":\"no runtime error occurs\",\"covered\":true}],\"alternative\":{\"quote\":\"the colon name would just stay as plain text in the log line, it would not crash\",\"claim\":\"token placeholder remains unchanged and no crash\",\"codeQuote\":\"fmt.replace(/:([-\\\\w]{2,})(?:\\\\[([^\\\\]]+)\\\\])?/g, function (_, name, arg) { ... })\",\"kind\":\"expected\",\"fullyAnswers\":true},\"majorError\":false,\"reason\":\"You explained that unmatched tokens remain as plain text in the output and that no error is thrown.\",\"followUp\":\"\"}"
+        }
+      ]
+    },
+    {
+      "question": "Why does the remote‑user token return undefined when auth(req) returns falsy?",
+      "transcript": "I don't know",
+      "status": 200,
+      "result": {
+        "verdict": "not_defended",
+        "pointsCovered": [],
+        "pointsMissed": [
+          "auth(req) returns null/undefined when no Authorization header is present.",
+          "Returning undefined signals that the token has no value, causing the format to insert a dash.",
+          "It avoids logging a misleading empty string for unauthenticated requests."
+        ],
+        "alternative": null,
+        "majorError": false,
+        "reason": "You said you did not know.",
+        "followUp": ""
+      },
+      "llmCalls": []
+    },
+    {
+      "question": "What breaks if headersSent always returned false even after the response is sent?",
+      "transcript": "the status would come out undefined so you just get a dash in the log",
+      "status": 200,
+      "result": {
+        "verdict": "partial",
+        "pointsCovered": [
+          "Status‑related tokens would be undefined, causing '-' in logs."
+        ],
+        "pointsMissed": [
+          "The dev format would never show colored status codes.",
+          "Any logic that depends on knowing whether headers were sent would be inaccurate."
+        ],
+        "alternative": null,
+        "majorError": false,
+        "reason": "You correctly noted that undefined status results in a dash in the logs, but you didn’t mention the other effects.",
+        "followUp": "What would happen to the colored status codes in the dev format?"
+      },
+      "llmCalls": [
+        {
+          "provider": "groq",
+          "status": 200,
+          "groqRequestsLeftToday": "27",
+          "rawReply": "{\"points\":[{\"quote\":\"the status would come out undefined so you just get a dash in the log\",\"claim\":\"the status would come out undefined so you just get a dash in the log\",\"covered\":true},{\"quote\":\"\",\"claim\":\"\",\"covered\":false},{\"quote\":\"\",\"claim\":\"\",\"covered\":false}],\"alternative\":{\"quote\":\"the status would come out undefined so you just get a dash in the log\",\"claim\":\"the status would come out undefined so you just get a dash in the log\",\"codeQuote\":\"function headersSent (res) {\\n  // istanbul ignore next: node.js 0.8 support\\n  return typeof res.headersSent !== 'boolean'\\n    ? Boolean(res._header)\\n    : res.headersSent\\n}\",\"kind\":\"expected\",\"fullyAnswers\":false},\"majorError\":false,\"reason\":\"You correctly noted that undefined status results in a dash in the logs, but you didn’t mention the other effects.\",\"followUp\":\"What would happen to the colored status codes in the dev format?\"}"
+        }
+      ]
+    },
+    {
+      "question": "What breaks if headersSent always returned false even after the response is sent?",
+      "transcript": "the status would come out undefined so you just get a dash in the log",
+      "followUp": {
+        "question": "What would happen to the colored status codes in the dev format?",
+        "transcript": "I am not sure about the rest"
+      },
+      "status": 200,
+      "result": {
+        "verdict": "partial",
+        "pointsCovered": [
+          "Status‑related tokens would be undefined, causing '-' in logs."
+        ],
+        "pointsMissed": [
+          "The dev format would never show colored status codes.",
+          "Any logic that depends on knowing whether headers were sent would be inaccurate."
+        ],
+        "alternative": null,
+        "majorError": false,
+        "reason": "You correctly identified that the status becomes undefined and appears as a dash in the logs, but you didn’t explain the effect on colored status codes or other logic that relies on header‑sent information.",
+        "followUp": ""
+      },
+      "llmCalls": [
+        {
+          "provider": "groq",
+          "status": 200,
+          "groqRequestsLeftToday": "26",
+          "rawReply": "{\"points\":[{\"quote\":\"the status would come out undefined so you just get a dash in the log\",\"claim\":\"status would be undefined causing dash in log\",\"covered\":true},{\"quote\":\"\",\"claim\":\"\",\"covered\":false},{\"quote\":\"\",\"claim\":\"\",\"covered\":false}],\"alternative\":{\"quote\":\"the status would come out undefined so you just get a dash in the log\",\"claim\":\"status would be undefined causing dash in log\",\"codeQuote\":\"return typeof res.headersSent !== 'boolean' ? Boolean(res._header) : res.headersSent\",\"kind\":\"expected\",\"fullyAnswers\":false},\"majorError\":false,\"reason\":\"You correctly identified that the status becomes undefined and appears as a dash in the logs, but you didn’t explain the effect on colored status codes or other logic that relies on header‑sent information.\",\"followUp\":\"What would happen to the colored status codes in the dev format if headersSent never became true?\"}"
+        }
+      ]
+    }
+  ]
+}
