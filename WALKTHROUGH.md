@@ -43,7 +43,7 @@
 ## Five decisions you may be asked about
 
 1. **Why does code decide the verdict, not the LLM?**
-   The LLM gave the same answer different verdicts. Now it only answers small questions with quotes as evidence, and `decideVerdict()` is 4 lines anyone can check.
+   The LLM gave the same answer different verdicts. Now it only answers small questions with quotes as evidence, and `decideVerdict()` is a few lines anyone can check.
 2. **Why not trust the LLM's line numbers?**
    LLMs count badly. Searching for the text in the file either finds the right lines or drops the question.
 3. **Why no database, and what does it cost?**
@@ -56,7 +56,7 @@
 ## Three small changes to practise
 
 1. **Change the silence limit.** In `public/speech.js`, set `SILENCE_MS` to `6000`. The number on the page updates by itself. Warm-up has its own `silenceMs` in `public/modes.js`. Check by pausing mid-answer.
-2. **Make grading stricter.** In `decideVerdict()` in `api/grade.js`, change `coveredCount > totalCount / 2` to `coveredCount === totalCount`.
+2. **Make grading stricter.** In `decideVerdict()` in `api/grade.js`, make every mode as strict as High-level defence: set `enoughCovered` to `coveredCount === totalCount`.
    Run `npm test`. Two tests should fail, because they expect 2 of 3 points to be enough. Explain why, then update them.
 3. **Show the difficulty.** In `showQuestion()` in `public/app.js`, add `question.difficulty` to the `progress` text:
    `` `Question ${index + 1} of ${exam.questions.length} (${question.difficulty})` ``
