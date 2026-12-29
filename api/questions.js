@@ -3,7 +3,7 @@ import { loadRepoFiles } from "../lib/github.js";
 import { findSnippet } from "../lib/snippets.js";
 import { askLLM } from "../lib/llm.js";
 import { checkRateLimit } from "../lib/rate-limit.js";
-import { getMode, isAboutCode } from "../lib/modes.js";
+import { getMode, isAboutCode, findLibraries, namesLibrary } from "../lib/modes.js";
 
 const QUESTION_COUNT = 5;
 const MIN_QUESTIONS = 3;
@@ -84,6 +84,7 @@ function checkQuestion(raw, files, mode) {
   if (!file || typeof raw.snippet !== "string" || typeof raw.question !== "string") return null;
   if (raw.question.trim() === "" || raw.question.trim().split(/\s+/).length >= 30) return null;
   if (mode.decisionsOnly && isAboutCode(raw.question, file.isReadme ? "" : file.content)) return null;
+  if (mode.decisionsOnly && namesLibrary(raw.question, findLibraries(files))) return null;
   if (!Array.isArray(raw.expectedPoints) || raw.expectedPoints.length < 2) return null;
 
   const found = findSnippet(file.content, raw.snippet, file.isReadme);
